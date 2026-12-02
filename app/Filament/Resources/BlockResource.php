@@ -6,6 +6,7 @@ use App\Blocks\BlockRegistry;
 use App\Enums\BlockBackgroundType;
 use App\Enums\BlockType;
 use App\Enums\PageType;
+use App\Filament\Forms\Components\BlockImageCards;
 use App\Filament\Forms\Components\ReplaceableCuratorPicker;
 use App\Filament\Forms\Components\SafeFileUpload;
 use App\Filament\Forms\Components\SafeMediaLibraryFileUpload;
@@ -169,15 +170,13 @@ class BlockResource extends Resource
                         ->default(BlockType::HTML->value)
                         ->reactive(),
 
-                    Forms\Components\TextInput::make('payload.image_title')
-                        ->columnSpanFull()
-                        ->label('Заголовок фото')
-                        ->hidden(
-                            fn (Forms\Get $get) => ! in_array(
-                                BlockType::from($get('type')),
-                                [BlockType::WELCOME, BlockType::ADVANTAGES]
-                            )
-                        ),
+                    Forms\Components\Group::make()
+                        ->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::WELCOME->value ? [
+                            Forms\Components\TextInput::make('payload.image_title')
+                                ->columnSpanFull()
+                                ->label('Заголовок фото'),
+                        ] : [])
+                        ->columnSpanFull(),
                     Forms\Components\TextInput::make('payload.image_subtitle')
                         ->columnSpanFull()
                         ->label('Подзаголовок фото')
@@ -362,41 +361,7 @@ class BlockResource extends Resource
                                 BlockType::APPARATUS_METHODS,
                             ])
                         ),
-
-                    SafeMediaLibraryFileUpload::make('payload.bg_chart')
-                        ->safeImages()
-                        ->label('Изображение графика')
-                        ->collection('bg_chart')
-                        ->imageEditor()
-                        ->responsiveImages()
-                        ->openable()
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::ADVANTAGES,
-                        ),
                 ]),
-
-                Forms\Components\Repeater::make('payload.advantages')
-                    ->schema([
-                        SafeFileUpload::make('icon')
-                            ->safeImages()
-                            ->label('Иконка'),
-                        Forms\Components\TextInput::make('alt_image')
-                            ->label('Alt для изображения')
-                            ->required(),
-                        Forms\Components\Textarea::make('text')
-                            ->label('Текст')
-                            ->required(),
-                    ])
-                    ->required(
-                        fn (Forms\Get $get) => BlockType::from($get('type')) ==
-                            BlockType::ADVANTAGES
-                    )
-                    ->columnSpanFull()
-                    ->hidden(
-                        fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                            BlockType::ADVANTAGES,
-                        ])
-                    ),
 
                 Forms\Components\Repeater::make('payload.order')
                     ->schema([
@@ -486,7 +451,7 @@ class BlockResource extends Resource
                     fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::BANNER_APPARATUS_HERO
                 ),
 
-                Forms\Components\Section::make([
+                Forms\Components\Section::make()->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::PHOTO->value ? [] : [
                     Forms\Components\Section::make([
                         Forms\Components\TextInput::make('payload.count_visible')
                             ->label('Сколько элементов показывать')
@@ -507,29 +472,8 @@ class BlockResource extends Resource
                         ])
                     ),
 
-                    Forms\Components\Repeater::make('images')
-                        ->label('Карточка')
-                        ->schema([
-                            Forms\Components\TextInput::make('uuid')
-                                ->label('UUID')
-                                ->hiddenLabel()
-                                ->columnSpan('full')
-                                ->default(Str::uuid()->toString())
-                                ->afterStateHydrated(function (Forms\Components\TextInput $component, $state) {
-                                    if (empty($state)) {
-                                        $component->state(Str::uuid()->toString());
-                                    }
-                                })
-                                ->required()
-                                ->reactive()
-                                ->extraAttributes(['class' => 'hidden'])
-                                ->readOnly(),
-
-                            Forms\Components\TextInput::make('title')
-                                ->label('Заголовок')
-                                ->columnSpan('full')
-                                ->required(),
-
+                    BlockImageCards::make(
+                        [
                             Forms\Components\Textarea::make('text')
                                 ->label('Текст')
                                 ->columnSpan('full')
@@ -561,34 +505,12 @@ class BlockResource extends Resource
                                     ]) ||
                                         $get('show_callback_button') === true
                                 ),
-
-                            SafeMediaLibraryFileUpload::make('image')
-                                ->safeImages()
-                                ->collection(fn (Forms\Get $get) => $get('uuid'))
-                                ->label('Изображение')
-                                ->responsiveImages()
-                                ->required(),
-
-                            SafeMediaLibraryFileUpload::make('mobile_image')
-                                ->safeImages()
-                                ->collection(
-                                    fn (Forms\Get $get) => 'mobile_'.$get('uuid')
-                                )
-                                ->label('Изображение для мобильных устройств')
-                                ->responsiveImages()
-                                ->hidden(
-                                    fn (Forms\Get $get) => in_array(BlockType::from($get('../../type')), [
-                                        BlockType::ADVANTAGES_SLIDER,
-                                    ])
-                                ),
-                        ])
-                        ->hidden(
-                            fn (Forms\Get $get) => $get('payload.is_blog') === true
-                        ),
+                        ],
+                        hideMobileImage: fn (Forms\Get $get) => BlockType::from($get('../../type')) === BlockType::ADVANTAGES_SLIDER,
+                    ),
                 ])->hidden(
                     fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
                         BlockType::CAROUSEL,
-                        BlockType::PHOTO,
                         BlockType::CARDS_SLIDER,
                         BlockType::BANNERS_GRID,
                         BlockType::BANNERS_GRID_K,
