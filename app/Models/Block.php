@@ -541,21 +541,7 @@ class Block extends Model implements HasMedia, Sortable
             return [];
         }
 
-        return collect($this->payload['sections'])
-            ->map(function ($item) {
-                $item['responsive_image'] = null;
-                $item['image_html'] = null;
-
-                if (isset($item['media_collection'])) {
-                    $responsiveImage = $this->getResponsiveImage($item['media_collection'], $item['title'] ?? $this->title, 'apparatus');
-                    $item['responsive_image'] = $responsiveImage;
-                    $item['image_html'] = $responsiveImage?->toHtml();
-                }
-
-                return $item;
-            })
-            ->values()
-            ->toArray();
+        return $this->prepareApparatusImages($this->payload['sections']);
     }
 
     public function getApparatusMethodsItemsAttribute(): array
@@ -564,7 +550,12 @@ class Block extends Model implements HasMedia, Sortable
             return [];
         }
 
-        return collect($this->payload['items'])
+        return $this->prepareApparatusImages($this->payload['items']);
+    }
+
+    private function prepareApparatusImages($items): array
+    {
+        return collect($items)
             ->map(function ($item) {
                 $item['responsive_image'] = null;
                 $item['image_html'] = null;
