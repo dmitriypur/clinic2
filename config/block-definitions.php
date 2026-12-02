@@ -43,6 +43,9 @@ return [
         App\Blocks\Definitions\CorrectionBannerDefinition::class,
         App\Blocks\Definitions\MyopiaBannerDefinition::class,
         App\Blocks\Definitions\SelectionGlassesBannerDefinition::class,
+        App\Blocks\Definitions\AdvantagesDefinition::class,
+        App\Blocks\Definitions\LicensesDefinition::class,
+        App\Blocks\Definitions\PhotoDefinition::class,
         // <block-generator-definitions>
     ],
 ];

@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Spatie\MediaLibrary\Conversions\FileManipulator;
 use Spatie\MediaLibrary\Conversions\Jobs\PerformConversionsJob;
@@ -299,12 +300,16 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         $this->assertStringNotContainsString('rounded-20', $html);
     }
 
-    public function test_legacy_advantages_block_keeps_its_chart_image_field(): void
+    public function test_advantages_block_preserves_existing_content_and_chart_image(): void
     {
+        $payload = [
+            'image_title' => 'Заголовок фото',
+            'advantages' => [['icon' => null, 'alt_image' => 'Иконка', 'text' => 'Преимущество']],
+        ];
         $block = $this->page->blocks()->create([
             'title' => 'Преимущества',
             'type' => BlockType::ADVANTAGES,
-            'payload' => ['advantages' => [['alt_image' => 'Иконка', 'text' => 'Преимущество']]],
+            'payload' => $payload,
         ]);
         $media = $block->addMedia(UploadedFile::fake()->image('advantages.jpg'))->toMediaCollection('bg_chart');
 
@@ -313,7 +318,117 @@ class BlockResourceRegistryIntegrationTest extends TestCase
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertSame($media->id, $block->fresh()->getFirstMedia('bg_chart')?->id);
+        $block->refresh();
+        $this->assertEquals($payload, $block->payload);
+        $this->assertSame($media->id, $block->getFirstMedia('bg_chart')?->id);
+
+        $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+        $this->assertStringContainsString('Преимущество', $html);
+        $this->assertStringContainsString('alt="Заголовок фото"', $html);
+        $this->assertStringContainsString($media->getUrl(), $html);
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::ADVANTAGES));
+    }
+
+    public function test_photo_block_preserves_gallery_order_and_existing_media_on_save(): void
+    {
+        $images = [
+            ['uuid' => 'gallery-first', 'title' => 'Первая фотография'],
+            ['uuid' => 'gallery-second', 'title' => 'Вторая фотография'],
+        ];
+        $block = $this->page->blocks()->create([
+            'title' => 'Фото клиники',
+            'type' => BlockType::PHOTO,
+            'images' => $images,
+        ]);
+        $first = $block->addMedia(UploadedFile::fake()->image('first.jpg'))->toMediaCollection('gallery-first');
+        $second = $block->addMedia(UploadedFile::fake()->image('second.jpg'))->toMediaCollection('gallery-second');
+        $mobile = $block->addMedia(UploadedFile::fake()->image('mobile.jpg'))->toMediaCollection('mobile_gallery-first');
+
+        $this->saveExistingBlock($block);
+        $block->refresh();
+
+        $this->assertSame($images, $block->images);
+        foreach ([$first, $second, $mobile] as $media) {
+            $this->assertSame($media->id, $block->getFirstMedia($media->collection_name)?->id);
+        }
+
+        $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+        $this->assertStringContainsString($first->getUrl(), $html);
+        $this->assertStringContainsString($second->getUrl(), $html);
+        $this->assertLessThan(strpos($html, $second->getUrl()), strpos($html, $first->getUrl()));
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::PHOTO));
+    }
+
+    public function test_photo_block_saves_new_uploads_under_the_gallery_card_uuid(): void
+    {
+        $component = Livewire::test(CreateBlock::class)
+            ->fillForm([
+                'page_id' => $this->page->id,
+                'anchor' => 'clinic-photo',
+                'title' => 'Фото клиники',
+            ])
+            ->set('data.type', BlockType::PHOTO->value)
+            ->set('data.images', [])
+            ->callFormComponentAction('images', 'add');
+        $images = $component->get('data.images');
+        $this->assertCount(1, $images);
+        $cardKey = array_key_first($images);
+        $uuid = $images[$cardKey]['uuid'];
+        $this->assertTrue(Str::isUuid($uuid));
+
+        $component->set("data.images.$cardKey.title", 'Фотография клиники')
+            ->set("data.images.$cardKey.image", [UploadedFile::fake()->image('gallery.jpg')])
+            ->set("data.images.$cardKey.mobile_image", [UploadedFile::fake()->image('gallery-mobile.jpg')])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $block = $this->page->blocks()->where('type', BlockType::PHOTO->value)->sole();
+        $this->assertSame([['uuid' => $uuid, 'title' => 'Фотография клиники']], $block->images);
+        $this->assertSame('gallery', $block->getFirstMedia($uuid)?->name);
+        $this->assertSame('gallery-mobile', $block->getFirstMedia('mobile_'.$uuid)?->name);
+    }
+
+    public function test_legacy_carousel_preserves_link_and_callback_cards_on_save(): void
+    {
+        $images = [
+            ['uuid' => 'linked', 'title' => 'Со ссылкой', 'show_callback_button' => false, 'url' => 'block-test-page'],
+            ['uuid' => 'callback', 'title' => 'С формой записи', 'show_callback_button' => true],
+        ];
+        $block = $this->page->blocks()->create([
+            'title' => 'Карусель',
+            'type' => BlockType::CAROUSEL,
+            'images' => $images,
+        ]);
+        $linked = $block->addMedia(UploadedFile::fake()->image('linked.jpg'))->toMediaCollection('linked');
+        $callback = $block->addMedia(UploadedFile::fake()->image('callback.jpg'))->toMediaCollection('callback');
+        $mobile = $block->addMedia(UploadedFile::fake()->image('mobile.jpg'))->toMediaCollection('mobile_linked');
+
+        $this->saveExistingBlock($block);
+        $block->refresh();
+
+        $this->assertEquals($images, $block->images);
+        foreach ([$linked, $callback, $mobile] as $media) {
+            $this->assertSame($media->id, $block->getFirstMedia($media->collection_name)?->id);
+        }
+    }
+
+    public function test_licenses_block_keeps_its_existing_settings_and_document_link(): void
+    {
+        $block = $this->page->blocks()->create([
+            'title' => 'Лицензии клиники',
+            'type' => BlockType::LICENSES,
+            'settings' => ['show_on_mobile' => false, 'hide_on_desctop' => true],
+        ]);
+
+        $this->saveExistingBlock($block);
+        $block->refresh();
+
+        $this->assertFalse($block->show_on_mobile);
+        $this->assertTrue($block->hide_on_desctop);
+        $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+        $this->assertStringContainsString('Лицензии клиники', $html);
+        $this->assertStringContainsString('/licenzii-i-iuridiceskaia-informaciia', $html);
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::LICENSES));
     }
 
     public function test_registered_reception_steps_schema_is_hydrated_and_saved_by_block_resource(): void

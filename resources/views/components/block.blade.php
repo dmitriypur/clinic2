@@ -81,24 +81,12 @@
             <x-block.full-price-list :block="$block"/>
             @break
 
-        @case(\App\Enums\BlockType::LICENSES)
-            <x-block.licenses :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::AUTHOR)
             <x-block.author :block="$block"/>
             @break
 
-        @case(\App\Enums\BlockType::PHOTO)
-            <x-block.photo :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::WELCOME)
             <x-block.welcome :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::ADVANTAGES)
-            <x-block.advantages :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::REVIEWS_ALT)
