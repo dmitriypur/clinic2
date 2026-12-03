@@ -65,10 +65,6 @@
             <x-block.branch :block="$block"/>
             @break
 
-        @case(\App\Enums\BlockType::CAROUSEL)
-            <x-block.carousel :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::PRICE_LIST)
             <x-block.price-list
                 :block="$block"
@@ -131,14 +127,6 @@
 
         @case(\App\Enums\BlockType::LIST_WITH_IMAGE)
             <x-block.list-with-image :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::BANNERS_GRID)
-            <x-banner.banners-grid :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::BANNERS_GRID_K)
-            <x-banner.banners-grid-k :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::ADVANTAGES_SLIDER)

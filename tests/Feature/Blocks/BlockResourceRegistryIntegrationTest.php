@@ -388,7 +388,7 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         $this->assertSame('gallery-mobile', $block->getFirstMedia('mobile_'.$uuid)?->name);
     }
 
-    public function test_legacy_carousel_preserves_link_and_callback_cards_on_save(): void
+    public function test_carousel_preserves_link_and_callback_cards_on_save(): void
     {
         $images = [
             ['uuid' => 'linked', 'title' => 'Со ссылкой', 'show_callback_button' => false, 'url' => 'block-test-page'],
@@ -410,6 +410,46 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         foreach ([$linked, $callback, $mobile] as $media) {
             $this->assertSame($media->id, $block->getFirstMedia($media->collection_name)?->id);
         }
+
+        $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+        $this->assertStringContainsString(city_route('pages.show', ['handle' => 'block-test-page']), $html);
+        $this->assertStringContainsString("showCallbackModal(null, 'banner-otpravka-formy')", $html);
+        $this->assertStringContainsString($mobile->getUrl(), $html);
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::CAROUSEL));
+    }
+
+    public function test_banner_grids_preserve_order_links_and_media_on_save(): void
+    {
+        foreach ([BlockType::BANNERS_GRID, BlockType::BANNERS_GRID_K] as $type) {
+            $images = [
+                ['uuid' => 'first', 'title' => 'Первый баннер', 'url' => '/first'],
+                ['uuid' => 'second', 'title' => 'Второй баннер', 'url' => '/second'],
+                ['uuid' => 'third', 'title' => 'Третий баннер', 'url' => '/third'],
+            ];
+            $block = $this->page->blocks()->create([
+                'title' => 'Сетка баннеров',
+                'type' => $type,
+                'images' => $images,
+            ]);
+            $media = [];
+            foreach (['first', 'second', 'third', 'mobile_first'] as $collection) {
+                $media[] = $block->addMedia(UploadedFile::fake()->image($collection.'.jpg'))->toMediaCollection($collection);
+            }
+
+            $this->saveExistingBlock($block);
+            $block->refresh();
+
+            $this->assertSame($images, $block->images);
+            $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+            foreach ($media as $image) {
+                $this->assertSame($image->id, $block->getFirstMedia($image->collection_name)?->id);
+                $this->assertStringContainsString($image->getUrl(), $html);
+            }
+            $this->assertStringContainsString('href="'.city_url('/first').'"', $html);
+        }
+
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::BANNERS_GRID));
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::BANNERS_GRID_K));
     }
 
     public function test_licenses_block_keeps_its_existing_settings_and_document_link(): void

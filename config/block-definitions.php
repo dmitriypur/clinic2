@@ -46,6 +46,9 @@ return [
         App\Blocks\Definitions\AdvantagesDefinition::class,
         App\Blocks\Definitions\LicensesDefinition::class,
         App\Blocks\Definitions\PhotoDefinition::class,
+        App\Blocks\Definitions\CarouselDefinition::class,
+        App\Blocks\Definitions\BannersGridDefinition::class,
+        App\Blocks\Definitions\KirovBannersGridDefinition::class,
         // <block-generator-definitions>
     ],
 ];
