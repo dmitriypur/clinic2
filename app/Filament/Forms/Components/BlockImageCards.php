@@ -13,6 +13,15 @@ use Illuminate\Support\Str;
 
 final class BlockImageCards
 {
+    public static function linkField(): TextInput
+    {
+        return TextInput::make('url')
+            ->label('Ссылка')
+            ->columnSpanFull()
+            ->reactive()
+            ->hidden(fn (Get $get) => $get('show_callback_button') === true);
+    }
+
     /** @param  array<Component>  $additionalFields */
     public static function make(array $additionalFields = [], bool|Closure $hideMobileImage = false): Repeater
     {

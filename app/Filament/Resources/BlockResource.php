@@ -451,7 +451,12 @@ class BlockResource extends Resource
                     fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::BANNER_APPARATUS_HERO
                 ),
 
-                Forms\Components\Section::make()->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::PHOTO->value ? [] : [
+                Forms\Components\Section::make()->schema(fn (Forms\Get $get): array => in_array((int) $get('type'), [
+                    BlockType::PHOTO->value,
+                    BlockType::CAROUSEL->value,
+                    BlockType::BANNERS_GRID->value,
+                    BlockType::BANNERS_GRID_K->value,
+                ], true) ? [] : [
                     Forms\Components\Section::make([
                         Forms\Components\TextInput::make('payload.count_visible')
                             ->label('Сколько элементов показывать')
@@ -483,37 +488,15 @@ class BlockResource extends Resource
                                     ])
                                 ),
 
-                            Forms\Components\Toggle::make('show_callback_button')
-                                ->label(
-                                    'При нажатии открывать форму "Записаться на прием"'
-                                )
-                                ->columnSpan('full')
-                                ->reactive()
-                                ->hidden(
-                                    fn (Forms\Get $get) => BlockType::from(
-                                        $get('../../type')
-                                    ) !== BlockType::CAROUSEL
-                                ),
-
-                            Forms\Components\TextInput::make('url')
-                                ->label('Ссылка')
-                                ->columnSpan('full')
-                                ->reactive()
-                                ->hidden(
-                                    fn (Forms\Get $get) => ! in_array(BlockType::from($get('../../type')), [
-                                        BlockType::CAROUSEL, BlockType::CARDS_SLIDER, BlockType::BANNERS_GRID, BlockType::BANNERS_GRID_K,
-                                    ]) ||
-                                        $get('show_callback_button') === true
-                                ),
+                            BlockImageCards::linkField()
+                                ->hidden(fn (Forms\Get $get) => BlockType::from($get('../../type')) !== BlockType::CARDS_SLIDER
+                                    || $get('show_callback_button') === true),
                         ],
                         hideMobileImage: fn (Forms\Get $get) => BlockType::from($get('../../type')) === BlockType::ADVANTAGES_SLIDER,
                     ),
                 ])->hidden(
                     fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                        BlockType::CAROUSEL,
                         BlockType::CARDS_SLIDER,
-                        BlockType::BANNERS_GRID,
-                        BlockType::BANNERS_GRID_K,
                         BlockType::ADVANTAGES_SLIDER,
                     ])
                 ),
