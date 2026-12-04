@@ -6,6 +6,7 @@ use App\Blocks\BlockRegistry;
 use App\Enums\BlockBackgroundType;
 use App\Enums\BlockType;
 use App\Enums\PageType;
+use App\Filament\Forms\Components\BlockElementCards;
 use App\Filament\Forms\Components\BlockImageCards;
 use App\Filament\Forms\Components\ReplaceableCuratorPicker;
 use App\Filament\Forms\Components\SafeFileUpload;
@@ -17,7 +18,6 @@ use App\Models\Page;
 use App\Models\Review;
 use App\Models\Service;
 use Filament\Forms;
-use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Resources\Resource;
@@ -173,6 +173,10 @@ class BlockResource extends Resource
                             [$key, $path] = match ((int) $state) {
                                 BlockType::APPARATUS_TREATMENT->value => ['apparatus-treatment-sections', 'payload.sections'],
                                 BlockType::APPARATUS_METHODS->value => ['apparatus-methods-items', 'payload.items'],
+                                BlockType::ELEMENTS_ITEM_ROW->value,
+                                BlockType::CARDS_BORDER->value,
+                                BlockType::LIST_WITH_IMAGE->value,
+                                BlockType::NIGHT_LENSES_PICTURES->value => ['block-element-cards', 'payload.elements'],
                                 default => [null, null],
                             };
                             if ($key === null || filled($get($path))) {
@@ -354,7 +358,6 @@ class BlockResource extends Resource
                                 [
                                     BlockType::WELCOME,
                                     BlockType::POST_TEXT,
-                                    BlockType::LIST_WITH_IMAGE,
                                 ])
                         ),
 
@@ -504,118 +507,11 @@ class BlockResource extends Resource
                         ])
                     ),
 
-                Forms\Components\Section::make([
-                    Forms\Components\Repeater::make('payload.elements')
-                        ->label('Элементы')
-                        ->schema(fn (Forms\Get $get): array => app(BlockRegistry::class)->has(BlockType::from($get('type'))) ? [] : [
-                            Forms\Components\TextInput::make('title')
-                                ->label('Заголовок')
-                                ->columnSpan('full')
-                                ->required(),
-
-                            Forms\Components\TextInput::make('subtitle')
-                                ->label('Подзаголовок')
-                                ->hidden(
-                                    fn (Forms\Get $get) => in_array(BlockType::from($get('../../../type')), [
-                                        BlockType::CARDS_BORDER,
-                                        BlockType::LIST_WITH_IMAGE,
-                                    ])
-                                )
-                                ->columnSpan('full'),
-
-                            Forms\Components\RichEditor::make('body_html')
-                                ->label('Текст')
-                                ->columnSpan('full'),
-
-                            Forms\Components\Toggle::make('do_not_show_in_modal')
-                                ->label('Не отображать во всплывающем окне')
-                                ->reactive()
-                                ->hidden(
-                                    fn (Forms\Get $get) => in_array(BlockType::from($get('../../../type')), [
-                                        BlockType::CARDS_BORDER,
-                                        BlockType::NIGHT_LENSES_PICTURES,
-                                        BlockType::LIST_WITH_IMAGE,
-                                    ])
-                                )
-                                ->columnSpan('full'),
-
-                            Forms\Components\Toggle::make('has_price')
-                                ->label('Отображать ссылку на общий прайс')
-                                ->reactive()
-                                ->hidden(
-                                    fn (Forms\Get $get) => in_array(BlockType::from($get('../../../type')), [
-                                        BlockType::CARDS_BORDER,
-                                        BlockType::NIGHT_LENSES_PICTURES,
-                                        BlockType::LIST_WITH_IMAGE,
-                                    ])
-                                )
-                                ->columnSpan('full'),
-
-                            Forms\Components\Select::make('uuid')
-                                ->columnSpanFull()
-                                ->label('Услуга')
-                                ->options(Service::query()->pluck('title', 'uuid'))
-                                ->required(fn (Forms\Get $get) => $get('has_price'))
-                                ->hidden(fn (Forms\Get $get) => ! $get('has_price')),
-
-                            Forms\Components\TextInput::make('media_collection')
-                                ->columnSpan('full')
-                                ->hiddenLabel()
-                                ->default(
-                                    fn (Forms\Get $get) => $get(
-                                        'media_collection'
-                                    ) ?? Str::uuid()->toString()
-                                )
-                                ->reactive()
-                                ->required()
-                                ->extraAttributes(['class' => 'hidden']),
-
-                            Forms\Components\Toggle::make('has_an_appointment')
-                                ->label('Отображать кнопку «Записаться на приём»')
-                                ->hidden(
-                                    fn (Forms\Get $get) => in_array(BlockType::from($get('../../../type')), [
-                                        BlockType::CARDS_BORDER,
-                                        BlockType::NIGHT_LENSES_PICTURES,
-                                        BlockType::LIST_WITH_IMAGE,
-                                    ])
-                                )
-                                ->columnSpan('full'),
-
-                            Forms\Components\Toggle::make('work')
-                                ->label('Белые карточки на прозрачном фоне')
-                                ->hidden(
-                                    fn (Forms\Get $get) => in_array(BlockType::from($get('../../../type')), [
-                                        BlockType::CARDS_BORDER,
-                                        BlockType::LIST_WITH_IMAGE,
-                                    ])
-                                )
-                                ->columnSpan('full'),
-
-                            SafeMediaLibraryFileUpload::make('image')
-                                ->safeImages()
-                                ->collection(
-                                    fn (Forms\Get $get) => $get('media_collection')
-                                )
-                                ->label('Изображение')
-                                ->hidden(
-                                    fn (Forms\Get $get) => in_array(BlockType::from($get('../../../type')), [
-                                        BlockType::LIST_WITH_IMAGE,
-                                    ])
-                                )
-                                ->responsiveImages(),
-
-                            ColorPicker::make('card_color')
-                                ->label('Цвет карточки')
-                                ->rgba(),
-                        ]),
-                ])->hidden(
-                    fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                        BlockType::ELEMENTS_ITEM_ROW,
-                        BlockType::CARDS_BORDER,
-                        BlockType::NIGHT_LENSES_PICTURES,
-                        BlockType::LIST_WITH_IMAGE,
-                    ])
-                ),
+                Forms\Components\Section::make()
+                    ->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::NIGHT_LENSES_PICTURES->value
+                        ? [BlockElementCards::make(BlockType::NIGHT_LENSES_PICTURES)]
+                        : [])
+                    ->visible(fn (Forms\Get $get): bool => (int) $get('type') === BlockType::NIGHT_LENSES_PICTURES->value),
 
                 Forms\Components\Group::make()
                     ->schema(function (Forms\Get $get): array {

@@ -129,6 +129,65 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         }
     }
 
+    public function test_element_card_blocks_initialize_a_card_after_selecting_the_type(): void
+    {
+        foreach ([
+            BlockType::ELEMENTS_ITEM_ROW,
+            BlockType::CARDS_BORDER,
+            BlockType::LIST_WITH_IMAGE,
+            BlockType::NIGHT_LENSES_PICTURES,
+        ] as $type) {
+            $form = Livewire::test(CreateBlock::class)->set('data.type', $type->value);
+            $cards = $form->get('data.payload.elements');
+
+            $this->assertIsArray($cards);
+            $this->assertCount(1, $cards);
+            $this->assertTrue(Str::isUuid(reset($cards)['media_collection']));
+        }
+    }
+
+    public function test_element_card_blocks_preserve_existing_card_order_fields_and_media(): void
+    {
+        $imageFields = ['title' => 'Первая карточка', 'body_html' => '<p>Описание</p>', 'card_color' => '#aaaaaa', 'media_collection' => 'first'];
+        $secondCard = ['title' => 'Вторая карточка', 'body_html' => '<p>Подробности</p>', 'card_color' => '#bbbbbb', 'media_collection' => 'second'];
+        $rowFields = ['subtitle' => 'Подзаголовок', 'do_not_show_in_modal' => false, 'has_price' => false, 'has_an_appointment' => true, 'work' => false];
+        $nightFields = ['subtitle' => 'Иллюстрация', 'work' => true];
+        $cases = [
+            [BlockType::ELEMENTS_ITEM_ROW, [$imageFields + $rowFields, $secondCard + $rowFields], 'first'],
+            [BlockType::CARDS_BORDER, [$imageFields, $secondCard], 'first'],
+            [BlockType::LIST_WITH_IMAGE, [$imageFields, $secondCard], 'default'],
+            [BlockType::NIGHT_LENSES_PICTURES, [$imageFields + $nightFields, $secondCard + $nightFields], 'first'],
+        ];
+
+        foreach ($cases as [$type, $elements, $collection]) {
+            $block = $this->page->blocks()->create([
+                'type' => $type, 'title' => 'Заголовок блока', 'payload' => ['elements' => $elements],
+            ]);
+            $image = $block->addMedia(UploadedFile::fake()->image('element.jpg'))->toMediaCollection($collection);
+
+            $this->saveExistingBlock($block);
+            $block->refresh();
+            $this->assertEquals($elements, $block->payload['elements']);
+            $this->assertSame($image->id, $block->getFirstMedia($collection)?->id);
+
+            $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+            $this->assertStringContainsString($image->getUrl(), $html);
+            $this->assertStringContainsString('Первая карточка', $html);
+            $this->assertStringContainsString('Вторая карточка', $html);
+            $this->assertLessThan(strpos($html, 'Вторая карточка'), strpos($html, 'Первая карточка'));
+            if ($type === BlockType::ELEMENTS_ITEM_ROW) {
+                $this->assertStringContainsString('<element-modal', $html);
+                $this->assertStringContainsString('has_an_appointment', $html);
+            }
+        }
+
+        $registry = app(BlockRegistry::class);
+        $this->assertTrue($registry->has(BlockType::ELEMENTS_ITEM_ROW));
+        $this->assertTrue($registry->has(BlockType::CARDS_BORDER));
+        $this->assertTrue($registry->has(BlockType::LIST_WITH_IMAGE));
+        $this->assertFalse($registry->has(BlockType::NIGHT_LENSES_PICTURES));
+    }
+
     public function test_apparatus_blocks_initialize_their_cards_after_selecting_the_type(): void
     {
         foreach ([
