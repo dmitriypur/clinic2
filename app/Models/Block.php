@@ -387,21 +387,6 @@ class Block extends Model implements HasMedia, Sortable
         return $doctors->values();
     }
 
-    public function getReviewsAttribute(): ?Collection
-    {
-        if ($this->type !== BlockType::REVIEWS || ! ($this->payload['reviews'] ?? false)) {
-            return null;
-        }
-
-        $reviewIds = $this->payload['reviews'];
-        $citySlug = app(\App\Services\CityService::class)->getCurrentCity()?->slug ?? 'global';
-        $cacheKey = 'block_reviews_'.$citySlug.'_'.md5(implode(',', $reviewIds));
-
-        return Cache::remember($cacheKey, 3600, function () use ($reviewIds) {
-            return Review::with(['doctor', 'pages'])->whereIn('id', $reviewIds)->get();
-        });
-    }
-
     public function getReviewsAltAttribute(): ?Collection
     {
         $isHome = request()->is('/');
