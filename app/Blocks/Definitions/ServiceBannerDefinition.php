@@ -30,7 +30,7 @@ abstract class ServiceBannerDefinition extends AbstractBlockDefinition
                 ->label('Цена'),
         ] : [];
 
-        $buttonFields = $type === BlockType::BANNER_SELECTION_GLASSES ? [
+        $buttonFields = in_array($type, [BlockType::BANNER_SELECTION_GLASSES, BlockType::BANNER_APPARATUS_HERO], true) ? [
             Forms\Components\TextInput::make('payload.btn_text')
                 ->columnSpanFull()
                 ->label('Текст кнопки'),

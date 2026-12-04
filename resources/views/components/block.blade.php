@@ -53,10 +53,6 @@
             </div>
             @break
 
-        @case(\App\Enums\BlockType::APPARATUS_TREATMENT)
-            <x-block.apparatus-treatment :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::CONTACTS)
             <x-block.contacts :block="$block"/>
             @break
@@ -101,10 +97,6 @@
             <x-night-lenses.selection :block="$block"/>
             @break
 
-        @case(\App\Enums\BlockType::BANNER_APPARATUS_HERO)
-            <x-banner.apparatus-hero :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::CARDS_SLIDER)
             @if(isset($block->payload['is_blog']) && $block->payload['is_blog'] === true)
                 <x-block.blog-slider :block="$block"/>
@@ -139,10 +131,6 @@
 
         @case(\App\Enums\BlockType::UNIVERSAL_TEXT_BLOCK)
             <x-block.universal-block :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::APPARATUS_METHODS)
-            <x-block.apparatus-methods :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::EXPERT_OPINION)

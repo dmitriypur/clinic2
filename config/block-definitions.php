@@ -49,6 +49,9 @@ return [
         App\Blocks\Definitions\CarouselDefinition::class,
         App\Blocks\Definitions\BannersGridDefinition::class,
         App\Blocks\Definitions\KirovBannersGridDefinition::class,
+        App\Blocks\Definitions\ApparatusTreatmentDefinition::class,
+        App\Blocks\Definitions\ApparatusMethodsDefinition::class,
+        App\Blocks\Definitions\ApparatusHeroDefinition::class,
         // <block-generator-definitions>
     ],
 ];

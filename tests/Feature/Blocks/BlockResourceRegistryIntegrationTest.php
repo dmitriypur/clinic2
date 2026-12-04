@@ -129,6 +129,70 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         }
     }
 
+    public function test_apparatus_blocks_initialize_their_cards_after_selecting_the_type(): void
+    {
+        foreach ([
+            [BlockType::APPARATUS_TREATMENT, 'sections', 2],
+            [BlockType::APPARATUS_METHODS, 'items', 1],
+        ] as [$type, $field, $count]) {
+            $form = Livewire::test(CreateBlock::class)->set('data.type', $type->value);
+            $cards = $form->get('data.payload.'.$field);
+
+            $this->assertIsArray($cards);
+            $this->assertCount($count, $cards);
+            $collections = array_column($cards, 'media_collection');
+            $this->assertCount($count, array_unique($collections));
+            foreach ($collections as $collection) {
+                $this->assertTrue(Str::isUuid($collection));
+            }
+        }
+    }
+
+    public function test_apparatus_blocks_preserve_saved_content_and_image_collections(): void
+    {
+        $first = ['title' => 'Первая секция', 'body_html' => '<p>Описание</p>', 'media_collection' => 'first'];
+        $second = ['title' => 'Вторая секция', 'body_html' => '<p>Продолжение</p>', 'media_collection' => 'second'];
+        $cases = [
+            [BlockType::APPARATUS_TREATMENT, ['sections' => [
+                $first + ['link' => 'https://example.test/treatment'],
+                $second + ['link' => null],
+            ]], null, ['first', 'second'], 'Первая секция'],
+            [BlockType::APPARATUS_METHODS, ['items' => [$first], 'btn_text' => 'Посмотреть методику'],
+                '<p>Введение</p>', ['first'], 'Посмотреть методику'],
+            [BlockType::BANNER_APPARATUS_HERO, [
+                'service_hero_title' => 'Лечение зрения',
+                'service_hero_text' => 'Описание лечения',
+                'btn_text' => 'Запись на приём',
+            ], null, ['bg', 'pic'], 'Запись на приём'],
+        ];
+
+        foreach ($cases as [$type, $payload, $body, $collections, $renderedText]) {
+            $block = $this->page->blocks()->create([
+                'type' => $type, 'title' => 'Аппаратный блок', 'payload' => $payload, 'body_html' => $body,
+            ]);
+            $media = [];
+            foreach ($collections as $collection) {
+                $media[] = $block->addMedia(UploadedFile::fake()->image($collection.'.jpg'))->toMediaCollection($collection);
+            }
+
+            $this->saveExistingBlock($block);
+            $block->refresh();
+            $this->assertEquals($payload, $block->payload);
+            $this->assertSame($body, $block->body_html);
+
+            $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+            $this->assertStringContainsString($renderedText, $html);
+            foreach ($media as $image) {
+                $this->assertSame($image->id, $block->getFirstMedia($image->collection_name)?->id);
+                $this->assertStringContainsString($image->getUrl(), $html);
+            }
+        }
+
+        foreach ($cases as [$type]) {
+            $this->assertTrue(app(BlockRegistry::class)->has($type));
+        }
+    }
+
     public function test_apparatus_chart_and_guarantee_blocks_preserve_existing_content_and_media(): void
     {
         $cases = [

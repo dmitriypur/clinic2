@@ -168,7 +168,22 @@ class BlockResource extends Resource
                             return $options;
                         })
                         ->default(BlockType::HTML->value)
-                        ->reactive(),
+                        ->reactive()
+                        ->afterStateUpdated(function (Forms\Components\Select $component, Forms\Get $get, $state): void {
+                            [$key, $path] = match ((int) $state) {
+                                BlockType::APPARATUS_TREATMENT->value => ['apparatus-treatment-sections', 'payload.sections'],
+                                BlockType::APPARATUS_METHODS->value => ['apparatus-methods-items', 'payload.items'],
+                                default => [null, null],
+                            };
+                            if ($key === null || filled($get($path))) {
+                                return;
+                            }
+
+                            $defaults = [];
+                            $component->getContainer()->getParentComponent()?->getContainer()
+                                ->getComponent($key)
+                                ?->hydrateState($defaults);
+                        }),
 
                     Forms\Components\Group::make()
                         ->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::WELCOME->value ? [
@@ -269,7 +284,7 @@ class BlockResource extends Resource
                         ->hidden(
                             fn (Forms\Get $get) => ! in_array(
                                 BlockType::from($get('type')),
-                                [BlockType::WELCOME, BlockType::POST_TEXT, BlockType::APPARATUS_METHODS, BlockType::EXPERT_OPINION]
+                                [BlockType::WELCOME, BlockType::POST_TEXT, BlockType::EXPERT_OPINION]
                             )
                         )
                         ->columnSpan('full'),
@@ -352,15 +367,6 @@ class BlockResource extends Resource
                             ])
                         ),
 
-                    Forms\Components\TextInput::make('payload.btn_text')
-                        ->columnSpanFull()
-                        ->label('Текст кнопки')
-                        ->hidden(
-                            fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                                BlockType::BANNER_APPARATUS_HERO,
-                                BlockType::APPARATUS_METHODS,
-                            ])
-                        ),
                 ]),
 
                 Forms\Components\Repeater::make('payload.order')
@@ -377,79 +383,6 @@ class BlockResource extends Resource
                     ->hidden(
                         fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::NIGHT_LENSES_SELECTION
                     ),
-
-                Forms\Components\Section::make([
-                    Forms\Components\Repeater::make('payload.sections')
-                        ->label('Секции')
-                        ->reorderable(false)
-                        ->addable(false)
-                        ->deletable(false)
-                        ->defaultItems(2)
-                        ->minItems(2)
-                        ->maxItems(2)
-                        ->helperText('Первая секция показывается сверху, вторая — ниже.')
-                        ->schema([
-                            Forms\Components\TextInput::make('title')
-                                ->label('Заголовок')
-                                ->columnSpanFull()
-                                ->required(),
-
-                            Forms\Components\RichEditor::make('body_html')
-                                ->label('Текст')
-                                ->columnSpanFull()
-                                ->required(),
-
-                            Forms\Components\TextInput::make('link')
-                                ->label('Ссылка')
-                                ->columnSpanFull()
-                                ->url(),
-
-                            Forms\Components\TextInput::make('media_collection')
-                                ->columnSpan('full')
-                                ->hiddenLabel()
-                                ->default(
-                                    fn (Forms\Get $get) => $get('media_collection') ?? Str::uuid()->toString()
-                                )
-                                ->reactive()
-                                ->required()
-                                ->extraAttributes(['class' => 'hidden']),
-
-                            SafeMediaLibraryFileUpload::make('image')
-                                ->safeImages()
-                                ->collection(fn (Forms\Get $get) => $get('media_collection'))
-                                ->label('Изображение')
-                                ->imageEditor()
-                                ->responsiveImages()
-                                ->required(),
-                        ]),
-                ])->hidden(
-                    fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::APPARATUS_TREATMENT
-                ),
-
-                Forms\Components\Section::make([
-                    Forms\Components\TextInput::make('payload.service_hero_title')
-                        ->columnSpanFull()
-                        ->label('Заголовок'),
-                    Forms\Components\Textarea::make('payload.service_hero_text')
-                        ->columnSpanFull()
-                        ->label('Текст'),
-                    SafeMediaLibraryFileUpload::make('bg')
-                        ->safeImages()
-                        ->label('Фон (desktop)')
-                        ->collection('bg')
-                        ->imageEditor()
-                        ->responsiveImages()
-                        ->openable(),
-                    SafeMediaLibraryFileUpload::make('pic')
-                        ->safeImages()
-                        ->label('Изображение (mobile)')
-                        ->collection('pic')
-                        ->responsiveImages()
-                        ->imageEditor()
-                        ->openable(),
-                ])->hidden(
-                    fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::BANNER_APPARATUS_HERO
-                ),
 
                 Forms\Components\Section::make()->schema(fn (Forms\Get $get): array => in_array((int) $get('type'), [
                     BlockType::PHOTO->value,
@@ -682,44 +615,6 @@ class BlockResource extends Resource
                         BlockType::NIGHT_LENSES_PICTURES,
                         BlockType::LIST_WITH_IMAGE,
                     ])
-                ),
-
-                Forms\Components\Section::make([
-                    Forms\Components\Repeater::make('payload.items')
-                        ->label('Методики')
-                        ->schema(fn (Forms\Get $get): array => BlockType::from($get('type')) === BlockType::APPARATUS_METHODS ? [
-                            Forms\Components\TextInput::make('title')
-                                ->label('Заголовок')
-                                ->columnSpanFull()
-                                ->required(),
-
-                            Forms\Components\RichEditor::make('body_html')
-                                ->label('Контент')
-                                ->columnSpanFull()
-                                ->required(),
-
-                            Forms\Components\TextInput::make('media_collection')
-                                ->columnSpan('full')
-                                ->hiddenLabel()
-                                ->default(
-                                    fn (Forms\Get $get) => $get('media_collection') ?? Str::uuid()->toString()
-                                )
-                                ->reactive()
-                                ->required()
-                                ->extraAttributes(['class' => 'hidden']),
-
-                            SafeMediaLibraryFileUpload::make('image')
-                                ->safeImages()
-                                ->collection(fn (Forms\Get $get) => $get('media_collection'))
-                                ->label('Изображение')
-                                ->imageEditor()
-                                ->responsiveImages()
-                                ->required(),
-                        ] : [])
-                        ->minItems(1)
-                        ->required(),
-                ])->hidden(
-                    fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::APPARATUS_METHODS
                 ),
 
                 Forms\Components\Group::make()
