@@ -52,6 +52,9 @@ return [
         App\Blocks\Definitions\ApparatusTreatmentDefinition::class,
         App\Blocks\Definitions\ApparatusMethodsDefinition::class,
         App\Blocks\Definitions\ApparatusHeroDefinition::class,
+        App\Blocks\Definitions\ElementsItemRowDefinition::class,
+        App\Blocks\Definitions\CardsBorderDefinition::class,
+        App\Blocks\Definitions\ListWithImageDefinition::class,
         // <block-generator-definitions>
     ],
 ];

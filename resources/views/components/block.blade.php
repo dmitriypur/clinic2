@@ -41,12 +41,6 @@
         @include($blockDefinition->view(), $blockDefinition->viewData($block))
     @else
         @switch($block->type)
-        @case(\App\Enums\BlockType::ELEMENTS_ITEM_ROW)
-            <div class="container">
-                <x-block.elements-item-row :block="$block" :subdued="$subdued"/>
-            </div>
-            @break
-
         @case(\App\Enums\BlockType::DOCTORS_ALT)
             <div class="container">
                 <x-block.doctors-alt :block="$block"/>
@@ -111,14 +105,6 @@
 
         @case(\App\Enums\BlockType::POST_TEXT)
             <x-block.post-text :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::CARDS_BORDER)
-            <x-block.cards-border :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::LIST_WITH_IMAGE)
-            <x-block.list-with-image :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::ADVANTAGES_SLIDER)
