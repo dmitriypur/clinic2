@@ -456,21 +456,6 @@ class Block extends Model implements HasMedia, Sortable
             : null;
     }
 
-    public function getDocuments($item)
-    {
-        if ($this->type === BlockType::UNIVERSAL_TEXT_BLOCK && isset($item['document'])) {
-            $file = new File(storage_path('app/public/'.$item['document']));
-
-            return [
-                'src' => "/storage/{$item['document']}",
-                'thumb' => "/storage/{$item['document']}",
-                'type' => $file->getMimeType(),
-            ];
-        }
-
-        return null;
-    }
-
     public function getElementsAttribute()
     {
         return in_array($this->type, [
