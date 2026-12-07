@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Services\CityService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -135,9 +136,10 @@ class BlogSliderBlockTest extends TestCase
 
     public function test_it_preserves_the_all_articles_link(): void
     {
-        $html = view('components.block.blog-slider', [
-            'block' => $this->blogSlider(),
-        ])->render();
+        $html = Blade::render(
+            '<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />',
+            ['block' => $this->blogSlider()],
+        );
 
         $this->assertStringContainsString('href="'.route('stati.index').'"', $html);
         $this->assertStringContainsString('>Все статьи</a>', $html);

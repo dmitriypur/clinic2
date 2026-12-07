@@ -58,6 +58,9 @@ return [
         App\Blocks\Definitions\NightLensesPicturesDefinition::class,
         App\Blocks\Definitions\NightLensesSelectionDefinition::class,
         App\Blocks\Definitions\CardsFeatureDefinition::class,
+        App\Blocks\Definitions\ServicesBlockDefinition::class,
+        App\Blocks\Definitions\CardsSliderDefinition::class,
+        App\Blocks\Definitions\AdvantagesSliderDefinition::class,
         // <block-generator-definitions>
     ],
 ];

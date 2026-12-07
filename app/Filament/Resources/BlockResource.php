@@ -6,8 +6,6 @@ use App\Blocks\BlockRegistry;
 use App\Enums\BlockBackgroundType;
 use App\Enums\BlockType;
 use App\Enums\PageType;
-use App\Filament\Forms\Components\BlockImageCards;
-use App\Filament\Forms\Components\BlockServiceCards;
 use App\Filament\Forms\Components\ReplaceableCuratorPicker;
 use App\Filament\Forms\Components\SafeFileUpload;
 use App\Filament\Forms\Components\SafeMediaLibraryFileUpload;
@@ -169,6 +167,7 @@ class BlockResource extends Resource
                         ->default(BlockType::HTML->value)
                         ->reactive()
                         ->afterStateUpdated(function (Forms\Components\Select $component, Forms\Get $get, $state): void {
+                            $imageCardsKey = $component->generateRelativeStatePath('images');
                             $fields = match ((int) $state) {
                                 BlockType::APPARATUS_TREATMENT->value => ['apparatus-treatment-sections' => 'payload.sections'],
                                 BlockType::APPARATUS_METHODS->value => ['apparatus-methods-items' => 'payload.items'],
@@ -185,6 +184,16 @@ class BlockResource extends Resource
                                 BlockType::SERVICES_BLOCK->value => [
                                     'service-card-columns' => 'payload.count_col',
                                     'block-service-cards' => 'payload.services',
+                                ],
+                                BlockType::PHOTO->value,
+                                BlockType::CAROUSEL->value,
+                                BlockType::BANNERS_GRID->value,
+                                BlockType::BANNERS_GRID_K->value => [$imageCardsKey => 'images'],
+                                BlockType::CARDS_SLIDER->value,
+                                BlockType::ADVANTAGES_SLIDER->value => [
+                                    'block-slider-blog' => 'payload.is_blog',
+                                    'block-slider-button' => 'payload.is_button',
+                                    $imageCardsKey => 'images',
                                 ],
                                 default => [],
                             };
@@ -370,62 +379,6 @@ class BlockResource extends Resource
                                 ])
                         ),
                 ]),
-
-                Forms\Components\Section::make()->schema(fn (Forms\Get $get): array => in_array((int) $get('type'), [
-                    BlockType::PHOTO->value,
-                    BlockType::CAROUSEL->value,
-                    BlockType::BANNERS_GRID->value,
-                    BlockType::BANNERS_GRID_K->value,
-                ], true) ? [] : [
-                    Forms\Components\Section::make([
-                        Forms\Components\TextInput::make('payload.count_visible')
-                            ->label('Сколько элементов показывать')
-                            ->columnSpan('3'),
-                        Forms\Components\Toggle::make('payload.is_blog')
-                            ->label('Блог')
-                            ->default(false)
-                            ->columnSpan('3')
-                            ->reactive(),
-                        Forms\Components\Toggle::make('payload.is_button')
-                            ->label('Кнопка вместо ссылки')
-                            ->default(false)
-                            ->columnSpan('3')
-                            ->reactive(),
-                    ])->hidden(
-                        fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                            BlockType::CARDS_SLIDER, BlockType::ADVANTAGES_SLIDER,
-                        ])
-                    ),
-
-                    BlockImageCards::make(
-                        [
-                            Forms\Components\Textarea::make('text')
-                                ->label('Текст')
-                                ->columnSpan('full')
-                                ->hidden(
-                                    fn (Forms\Get $get) => ! in_array(BlockType::from($get('../../type')), [
-                                        BlockType::ADVANTAGES_SLIDER, BlockType::CARDS_SLIDER,
-                                    ])
-                                ),
-
-                            BlockImageCards::linkField()
-                                ->hidden(fn (Forms\Get $get) => BlockType::from($get('../../type')) !== BlockType::CARDS_SLIDER
-                                    || $get('show_callback_button') === true),
-                        ],
-                        hideMobileImage: fn (Forms\Get $get) => BlockType::from($get('../../type')) === BlockType::ADVANTAGES_SLIDER,
-                    ),
-                ])->hidden(
-                    fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                        BlockType::CARDS_SLIDER,
-                        BlockType::ADVANTAGES_SLIDER,
-                    ])
-                ),
-
-                Forms\Components\Section::make()
-                    ->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::SERVICES_BLOCK->value
-                        ? BlockServiceCards::schema()
-                        : [])
-                    ->visible(fn (Forms\Get $get): bool => (int) $get('type') === BlockType::SERVICES_BLOCK->value),
 
                 Forms\Components\Group::make()
                     ->schema(function (Forms\Get $get): array {

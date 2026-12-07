@@ -264,7 +264,87 @@ class BlockResourceRegistryIntegrationTest extends TestCase
             $this->assertStringContainsString($image->getUrl(), $html);
         }
         $this->assertTrue(app(BlockRegistry::class)->has(BlockType::CARDS_FEATURE));
-        $this->assertFalse(app(BlockRegistry::class)->has(BlockType::SERVICES_BLOCK));
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::SERVICES_BLOCK));
+    }
+
+    public function test_image_card_forms_initialize_after_selecting_the_block_type(): void
+    {
+        foreach ([
+            BlockType::CARDS_SLIDER,
+            BlockType::ADVANTAGES_SLIDER,
+            BlockType::PHOTO,
+            BlockType::CAROUSEL,
+            BlockType::BANNERS_GRID,
+            BlockType::BANNERS_GRID_K,
+        ] as $type) {
+            $form = Livewire::test(CreateBlock::class)->set('data.type', $type->value);
+            $images = $form->get('data.images');
+
+            $this->assertCount(1, $images);
+            $this->assertTrue(Str::isUuid(reset($images)['uuid']));
+            if (in_array($type, [BlockType::CARDS_SLIDER, BlockType::ADVANTAGES_SLIDER], true)) {
+                $this->assertFalse($form->get('data.payload.is_blog'));
+                $this->assertFalse($form->get('data.payload.is_button'));
+            }
+        }
+    }
+
+    public function test_cards_slider_saves_in_blog_mode_without_images(): void
+    {
+        $payload = ['count_visible' => '3', 'is_blog' => true, 'is_button' => false];
+        $this->createBlock([
+            'type' => BlockType::CARDS_SLIDER->value,
+            'title' => 'Статьи',
+            'payload' => $payload,
+        ]);
+        $block = $this->page->blocks()->where('type', BlockType::CARDS_SLIDER->value)->sole();
+
+        $this->assertEquals($payload, $block->payload);
+        $this->assertEmpty($block->images);
+        $this->saveExistingBlock($block);
+        $this->assertEquals($payload, $block->fresh()->payload);
+    }
+
+    public function test_card_sliders_preserve_settings_order_links_and_media_on_save(): void
+    {
+        foreach ([BlockType::CARDS_SLIDER, BlockType::ADVANTAGES_SLIDER] as $type) {
+            $payload = ['count_visible' => '1', 'is_blog' => false, 'is_button' => true];
+            $images = [
+                ['uuid' => 'first', 'title' => 'Первая карточка слайдера', 'text' => 'Первое описание'],
+                ['uuid' => 'second', 'title' => 'Вторая карточка слайдера', 'text' => 'Второе описание'],
+            ];
+            if ($type === BlockType::CARDS_SLIDER) {
+                $images[0]['url'] = '/more';
+                $images[1]['url'] = null;
+            }
+
+            $block = $this->page->blocks()->create([
+                'type' => $type, 'title' => $type->getLabel(), 'payload' => $payload, 'images' => $images,
+            ]);
+            $first = $block->addMedia(UploadedFile::fake()->image('first.jpg'))->toMediaCollection('first');
+            $second = $block->addMedia(UploadedFile::fake()->image('second.jpg'))->toMediaCollection('second');
+
+            $this->saveExistingBlock($block);
+            $block->refresh();
+            $this->assertEquals($payload, $block->payload);
+            $this->assertEquals($images, $block->images);
+
+            $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+            foreach ([$first, $second] as $image) {
+                $this->assertSame($image->id, $block->getFirstMedia($image->collection_name)?->id);
+                $this->assertStringContainsString($image->getUrl(), $html);
+            }
+            $this->assertStringContainsString('Первое описание', $html);
+            $this->assertStringContainsString('Второе описание', $html);
+            $this->assertLessThan(strpos($html, 'Второе описание'), strpos($html, 'Первое описание'));
+            if ($type === BlockType::CARDS_SLIDER) {
+                $this->assertStringContainsString('href="/more"', $html);
+                $this->assertStringContainsString('Подробнее', $html);
+            }
+        }
+
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::CARDS_SLIDER));
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::ADVANTAGES_SLIDER));
     }
 
     public function test_apparatus_blocks_initialize_their_cards_after_selecting_the_type(): void

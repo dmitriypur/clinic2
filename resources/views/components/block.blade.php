@@ -79,24 +79,8 @@
             <x-block.reviews-alt :block="$block"/>
             @break
 
-        @case(\App\Enums\BlockType::SERVICES_BLOCK)
-            <x-block.services-block :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::CARDS_SLIDER)
-            @if(isset($block->payload['is_blog']) && $block->payload['is_blog'] === true)
-                <x-block.blog-slider :block="$block"/>
-            @else
-                <x-block.cards-slider :block="$block"/>
-            @endif
-            @break
-
         @case(\App\Enums\BlockType::POST_TEXT)
             <x-block.post-text :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::ADVANTAGES_SLIDER)
-            <x-block.advantages-slider :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::DETAILS)
