@@ -1,5 +1,10 @@
+@php
+    $prices = $block->prices;
+    $prices ??= [];
+@endphp
+
 @push('scripts')
-    {!! Clinic::schema()->product($title, $description, $block->prices) !!}
+    {!! Clinic::schema()->product($title, $description, $prices) !!}
 @endpush
 
 @if(!$block->title_hidden)
@@ -10,7 +15,7 @@
     </div>
 @endif
 
-@php($priceListItems = $block->price_list_items)
+@php($priceListItems = $block->formatPriceListItems($prices))
 
 @if(count($priceListItems))
     <div class="container">

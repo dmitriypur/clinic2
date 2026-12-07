@@ -267,12 +267,10 @@ class Block extends Model implements HasMedia, Sortable
             return null;
         }
 
-        if (! $this->payload['service']) {
+        $serviceUuid = $this->payload['service'] ?? null;
+        if (! $serviceUuid) {
             return null;
         }
-
-        // Получаем сервис по UUID
-        $serviceUuid = $this->payload['service'];
 
         $servicePriceService = app(\App\Services\ServicePriceService::class);
         $service = $servicePriceService->getServiceByUuid($serviceUuid);
@@ -302,7 +300,12 @@ class Block extends Model implements HasMedia, Sortable
     {
         $prices = $this->prices;
 
-        return collect($prices ?? [])
+        return $this->formatPriceListItems($prices ?? []);
+    }
+
+    public function formatPriceListItems(array $prices): array
+    {
+        return collect($prices)
             ->map(function (array $price) {
                 [$title, $description] = $this->splitPriceListItem($price['item'] ?? '');
 
