@@ -13,7 +13,6 @@ use App\Filament\Resources\BlockResource\Pages;
 use App\Models\Block;
 use App\Models\Doctor;
 use App\Models\Page;
-use App\Models\Review;
 use App\Models\Service;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -244,16 +243,6 @@ class BlockResource extends Resource
                                 BlockType::from($get('type')),
                                 [BlockType::DOCTORS_ALT]
                             )
-                        ),
-
-                    Forms\Components\Select::make('payload.reviews')
-                        ->multiple()
-                        ->columnSpanFull()
-                        ->options(Review::query()->pluck('name', 'id'))
-                        ->label('Отзывы')
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) !==
-                                BlockType::REVIEWS_ALT
                         ),
 
                     Forms\Components\Select::make('payload.author')

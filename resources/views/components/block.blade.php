@@ -47,14 +47,6 @@
             </div>
             @break
 
-        @case(\App\Enums\BlockType::CONTACTS)
-            <x-block.contacts :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::BRANCH)
-            <x-block.branch :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::PRICE_LIST)
             <x-block.price-list
                 :block="$block"
@@ -73,10 +65,6 @@
 
         @case(\App\Enums\BlockType::WELCOME)
             <x-block.welcome :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::REVIEWS_ALT)
-            <x-block.reviews-alt :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::POST_TEXT)

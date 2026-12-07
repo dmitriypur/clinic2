@@ -11,6 +11,7 @@ use App\Filament\Resources\BlockResource\Pages\ListBlocks;
 use App\Models\Block;
 use App\Models\City;
 use App\Models\Page;
+use App\Models\Review;
 use App\Models\Staff;
 use App\Services\CityService;
 use Filament\Facades\Filament;
@@ -345,6 +346,58 @@ class BlockResourceRegistryIntegrationTest extends TestCase
 
         $this->assertTrue(app(BlockRegistry::class)->has(BlockType::CARDS_SLIDER));
         $this->assertTrue(app(BlockRegistry::class)->has(BlockType::ADVANTAGES_SLIDER));
+    }
+
+    public function test_contacts_and_branches_use_current_city_data(): void
+    {
+        $city = new City;
+        $city->coordinates = '55.75,37.62';
+        $city->branches = [['address' => 'Тестовый филиал', 'external_id' => 'branch-123']];
+        app(CityService::class)->setCurrentCity($city);
+        View::share([
+            'currentCity' => $city,
+            'phone' => '+70000000000',
+            'email' => 'clinic@example.test',
+            'address' => 'Тестовый адрес клиники',
+            'schedule' => 'Ежедневно',
+        ]);
+        $render = fn (BlockType $type): string => Blade::render(
+            '<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />',
+            ['block' => new Block(['type' => $type, 'title' => $type->getLabel()])],
+        );
+
+        $contacts = $render(BlockType::CONTACTS);
+        $this->assertStringContainsString('coordinates="55.75,37.62"', $contacts);
+        $this->assertStringContainsString('Тестовый адрес клиники', $contacts);
+
+        $branches = $render(BlockType::BRANCH);
+        $this->assertStringContainsString('Тестовый филиал', $branches);
+        $this->assertStringContainsString('data-branch-id="branch-123"', $branches);
+        $city->branches = [];
+        $this->assertSame('', trim($render(BlockType::BRANCH)));
+
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::CONTACTS));
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::BRANCH));
+    }
+
+    public function test_reviews_block_preserves_selected_reviews_on_save(): void
+    {
+        $review = Review::query()->forceCreate([
+            'service_uuid' => Str::uuid()->toString(),
+            'name' => 'Пациент',
+            'body_html' => '<p>Отзыв</p>',
+            'rating' => 5,
+        ]);
+        $block = $this->page->blocks()->create([
+            'type' => BlockType::REVIEWS_ALT, 'title' => 'Отзывы', 'payload' => ['reviews' => [$review->id]],
+        ]);
+
+        Livewire::test(EditBlock::class, ['record' => $block->getRouteKey()])
+            ->assertFormFieldIsVisible('payload.reviews')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEquals([$review->id], $block->fresh()->payload['reviews']);
     }
 
     public function test_apparatus_blocks_initialize_their_cards_after_selecting_the_type(): void

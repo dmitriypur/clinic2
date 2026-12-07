@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Blocks\BlockRegistry;
+use App\Enums\BlockType;
 use App\Models\Block;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Tests\TestCase;
 
@@ -18,7 +21,10 @@ class ReviewsAltRenderTest extends TestCase
         $block = $this->makeBlock($reviewsCount);
         View::share('address', 'Тестовый адрес');
 
-        $html = view('components.block.reviews-alt', ['block' => $block])->render();
+        $html = Blade::render(
+            '<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />',
+            ['block' => $block],
+        );
 
         $this->assertSame(1, $block->reviewsAltAccesses);
         $this->assertStringContainsString('Отзывы родителей', $html);
@@ -36,6 +42,7 @@ class ReviewsAltRenderTest extends TestCase
             $this->assertStringNotContainsString('reviews-alt-swiper-prev', $html);
             $this->assertStringNotContainsString('reviews-alt-swiper-next', $html);
         }
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::REVIEWS_ALT));
     }
 
     public static function reviewsAltRenderCases(): array
@@ -95,6 +102,7 @@ class ReviewsAltRenderTest extends TestCase
         };
 
         $block->testReviews = $reviews;
+        $block->type = BlockType::REVIEWS_ALT;
         $block->title = 'Отзывы родителей';
         $block->settings = [];
 

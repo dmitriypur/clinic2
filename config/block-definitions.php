@@ -61,6 +61,9 @@ return [
         App\Blocks\Definitions\ServicesBlockDefinition::class,
         App\Blocks\Definitions\CardsSliderDefinition::class,
         App\Blocks\Definitions\AdvantagesSliderDefinition::class,
+        App\Blocks\Definitions\ContactsDefinition::class,
+        App\Blocks\Definitions\BranchDefinition::class,
+        App\Blocks\Definitions\ReviewsAltDefinition::class,
         // <block-generator-definitions>
     ],
 ];
