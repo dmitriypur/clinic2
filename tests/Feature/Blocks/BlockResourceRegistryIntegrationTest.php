@@ -185,7 +185,86 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         $this->assertTrue($registry->has(BlockType::ELEMENTS_ITEM_ROW));
         $this->assertTrue($registry->has(BlockType::CARDS_BORDER));
         $this->assertTrue($registry->has(BlockType::LIST_WITH_IMAGE));
-        $this->assertFalse($registry->has(BlockType::NIGHT_LENSES_PICTURES));
+        $this->assertTrue($registry->has(BlockType::NIGHT_LENSES_PICTURES));
+    }
+
+    public function test_night_lenses_selection_preserves_order_and_both_layouts(): void
+    {
+        $steps = [
+            ['title' => 'Первый этап', 'text' => '<p>Знакомство</p>'],
+            ['title' => 'Второй этап', 'text' => '<p>Подбор линз</p>'],
+        ];
+
+        foreach ([false, true] as $isSlider) {
+            $payload = ['add_fox' => true, 'is_slider' => $isSlider, 'count_column' => '2', 'order' => $steps];
+            $block = $this->page->blocks()->create([
+                'type' => BlockType::NIGHT_LENSES_SELECTION, 'title' => 'Подбор ночных линз', 'payload' => $payload,
+            ]);
+
+            $this->saveExistingBlock($block);
+            $block->refresh();
+            $this->assertEquals($payload, $block->payload);
+
+            $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+            $this->assertStringContainsString('lg:grid-cols-2', $html);
+            $this->assertStringContainsString('images/fireworks.webp', $html);
+            $this->assertStringContainsString('Первый этап', $html);
+            $this->assertStringContainsString('Второй этап', $html);
+            $this->assertLessThan(strpos($html, 'Второй этап'), strpos($html, 'Первый этап'));
+            $this->assertSame($isSlider, str_contains($html, 'night-lenses-selection-swiper'));
+        }
+
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::NIGHT_LENSES_SELECTION));
+    }
+
+    public function test_lens_forms_initialize_fields_after_selecting_the_block_type(): void
+    {
+        $selection = Livewire::test(CreateBlock::class)->set('data.type', BlockType::NIGHT_LENSES_SELECTION->value);
+        $this->assertTrue($selection->get('data.payload.add_fox'));
+        $this->assertEquals(0, $selection->get('data.payload.is_slider'));
+        $this->assertNotNull($selection->get('data.payload.is_slider'));
+        $this->assertCount(1, $selection->get('data.payload.order'));
+
+        foreach ([BlockType::CARDS_FEATURE, BlockType::SERVICES_BLOCK] as $type) {
+            $form = Livewire::test(CreateBlock::class)->set('data.type', $type->value);
+            $this->assertEquals(1, $form->get('data.payload.count_col'));
+            $cards = $form->get('data.payload.services');
+            $this->assertCount(1, $cards);
+            $this->assertTrue(Str::isUuid(reset($cards)['media_collection']));
+        }
+    }
+
+    public function test_lens_feature_and_service_cards_keep_their_image_and_content_on_save(): void
+    {
+        $payload = [
+            'count_col' => '2',
+            'services' => [[
+                'title' => 'Особенность линз',
+                'subtitle' => 'Подзаголовок',
+                'body_html' => '<p>Описание особенности</p>',
+                'dark_card' => false,
+                'services' => null,
+                'media_collection' => 'lens-feature',
+            ]],
+        ];
+        foreach ([BlockType::CARDS_FEATURE, BlockType::SERVICES_BLOCK] as $type) {
+            $block = $this->page->blocks()->create([
+                'type' => $type, 'title' => $type->getLabel(), 'payload' => $payload,
+            ]);
+            $image = $block->addMedia(UploadedFile::fake()->image('lens.jpg'))->toMediaCollection('lens-feature');
+
+            $this->saveExistingBlock($block);
+            $block->refresh();
+            $this->assertEquals($payload, $block->payload);
+            $this->assertSame($image->id, $block->getFirstMedia('lens-feature')?->id);
+
+            $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+            $this->assertStringContainsString('md:grid-cols-2', $html);
+            $this->assertStringContainsString('Описание особенности', $html);
+            $this->assertStringContainsString($image->getUrl(), $html);
+        }
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::CARDS_FEATURE));
+        $this->assertFalse(app(BlockRegistry::class)->has(BlockType::SERVICES_BLOCK));
     }
 
     public function test_apparatus_blocks_initialize_their_cards_after_selecting_the_type(): void

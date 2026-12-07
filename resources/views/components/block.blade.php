@@ -83,24 +83,12 @@
             <x-block.services-block :block="$block"/>
             @break
 
-        @case(\App\Enums\BlockType::NIGHT_LENSES_PICTURES)
-            <x-night-lenses.pictures :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::NIGHT_LENSES_SELECTION)
-            <x-night-lenses.selection :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::CARDS_SLIDER)
             @if(isset($block->payload['is_blog']) && $block->payload['is_blog'] === true)
                 <x-block.blog-slider :block="$block"/>
             @else
                 <x-block.cards-slider :block="$block"/>
             @endif
-            @break
-
-        @case(\App\Enums\BlockType::CARDS_FEATURE)
-            <x-block.cards-feature :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::POST_TEXT)

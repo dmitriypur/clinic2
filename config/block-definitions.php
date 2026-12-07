@@ -55,6 +55,9 @@ return [
         App\Blocks\Definitions\ElementsItemRowDefinition::class,
         App\Blocks\Definitions\CardsBorderDefinition::class,
         App\Blocks\Definitions\ListWithImageDefinition::class,
+        App\Blocks\Definitions\NightLensesPicturesDefinition::class,
+        App\Blocks\Definitions\NightLensesSelectionDefinition::class,
+        App\Blocks\Definitions\CardsFeatureDefinition::class,
         // <block-generator-definitions>
     ],
 ];

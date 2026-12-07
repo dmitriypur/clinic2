@@ -6,8 +6,8 @@ use App\Blocks\BlockRegistry;
 use App\Enums\BlockBackgroundType;
 use App\Enums\BlockType;
 use App\Enums\PageType;
-use App\Filament\Forms\Components\BlockElementCards;
 use App\Filament\Forms\Components\BlockImageCards;
+use App\Filament\Forms\Components\BlockServiceCards;
 use App\Filament\Forms\Components\ReplaceableCuratorPicker;
 use App\Filament\Forms\Components\SafeFileUpload;
 use App\Filament\Forms\Components\SafeMediaLibraryFileUpload;
@@ -26,7 +26,6 @@ use Filament\Tables\Actions\ReplicateAction;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Str;
 
 class BlockResource extends Resource
 {
@@ -170,23 +169,33 @@ class BlockResource extends Resource
                         ->default(BlockType::HTML->value)
                         ->reactive()
                         ->afterStateUpdated(function (Forms\Components\Select $component, Forms\Get $get, $state): void {
-                            [$key, $path] = match ((int) $state) {
-                                BlockType::APPARATUS_TREATMENT->value => ['apparatus-treatment-sections', 'payload.sections'],
-                                BlockType::APPARATUS_METHODS->value => ['apparatus-methods-items', 'payload.items'],
+                            $fields = match ((int) $state) {
+                                BlockType::APPARATUS_TREATMENT->value => ['apparatus-treatment-sections' => 'payload.sections'],
+                                BlockType::APPARATUS_METHODS->value => ['apparatus-methods-items' => 'payload.items'],
                                 BlockType::ELEMENTS_ITEM_ROW->value,
                                 BlockType::CARDS_BORDER->value,
                                 BlockType::LIST_WITH_IMAGE->value,
-                                BlockType::NIGHT_LENSES_PICTURES->value => ['block-element-cards', 'payload.elements'],
-                                default => [null, null],
+                                BlockType::NIGHT_LENSES_PICTURES->value => ['block-element-cards' => 'payload.elements'],
+                                BlockType::NIGHT_LENSES_SELECTION->value => [
+                                    'night-lenses-fox' => 'payload.add_fox',
+                                    'night-lenses-slider' => 'payload.is_slider',
+                                    'night-lenses-order' => 'payload.order',
+                                ],
+                                BlockType::CARDS_FEATURE->value,
+                                BlockType::SERVICES_BLOCK->value => [
+                                    'service-card-columns' => 'payload.count_col',
+                                    'block-service-cards' => 'payload.services',
+                                ],
+                                default => [],
                             };
-                            if ($key === null || filled($get($path))) {
-                                return;
-                            }
 
-                            $defaults = [];
-                            $component->getContainer()->getParentComponent()?->getContainer()
-                                ->getComponent($key)
-                                ?->hydrateState($defaults);
+                            $container = $component->getContainer()->getParentComponent()?->getContainer();
+                            foreach ($fields as $key => $path) {
+                                if (blank($get($path))) {
+                                    $defaults = [];
+                                    $container?->getComponent($key)?->hydrateState($defaults);
+                                }
+                            }
                         }),
 
                     Forms\Components\Group::make()
@@ -360,32 +369,7 @@ class BlockResource extends Resource
                                     BlockType::POST_TEXT,
                                 ])
                         ),
-
-                    Forms\Components\Toggle::make('payload.add_fox')
-                        ->label('Добавить лисенка')
-                        ->default(true)
-                        ->hidden(
-                            fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                                BlockType::NIGHT_LENSES_SELECTION,
-                            ])
-                        ),
-
                 ]),
-
-                Forms\Components\Repeater::make('payload.order')
-                    ->schema([
-                        Forms\Components\TextInput::make('title')
-                            ->label('Заголовок')
-                            ->required(),
-                        Forms\Components\RichEditor::make('text')
-                            ->label('Текст')
-                            ->required(),
-                    ])
-                    ->label('Карточка')
-                    ->columnSpanFull()
-                    ->hidden(
-                        fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::NIGHT_LENSES_SELECTION
-                    ),
 
                 Forms\Components\Section::make()->schema(fn (Forms\Get $get): array => in_array((int) $get('type'), [
                     BlockType::PHOTO->value,
@@ -437,81 +421,11 @@ class BlockResource extends Resource
                     ])
                 ),
 
-                Forms\Components\Section::make([
-                    Forms\Components\TextInput::make('payload.count_col')
-                        ->label('Кол-во колонок')
-                        ->default(1),
-                    Forms\Components\Repeater::make('payload.services')
-                        ->label('Элементы')
-                        ->schema([
-                            Forms\Components\TextInput::make('title')
-                                ->label('Заголовок')
-                                ->columnSpan('full')
-                                ->required(),
-
-                            Forms\Components\TextInput::make('subtitle')
-                                ->label('Подзаголовок')
-                                ->columnSpan('full'),
-
-                            Forms\Components\RichEditor::make('body_html')
-                                ->label('Текст')
-                                ->columnSpan('full'),
-
-                            Forms\Components\Toggle::make('dark_card')
-                                ->label('Темная карточка')
-                                ->columnSpan('full'),
-
-                            Forms\Components\Select::make('services')
-                                ->columnSpanFull()
-                                ->options(Page::query()->where('type', '=', PageType::Services)->where('active', '=', 1)->pluck('title', 'handle'))
-                                ->label('Услуга'),
-
-                            Forms\Components\TextInput::make('media_collection')
-                                ->columnSpan('full')
-                                ->hiddenLabel()
-                                ->default(
-                                    fn (Forms\Get $get) => $get(
-                                        'media_collection'
-                                    ) ?? Str::uuid()->toString()
-                                )
-                                ->reactive()
-                                ->extraAttributes(['class' => 'hidden'])
-                                ->required(),
-
-                            SafeMediaLibraryFileUpload::make('image')
-                                ->safeImages()
-                                ->collection(
-                                    fn (Forms\Get $get) => $get('media_collection')
-                                )
-                                ->label('Изображение')
-                                ->responsiveImages()
-                                ->required(),
-                        ]),
-                ])->hidden(
-                    fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                        BlockType::SERVICES_BLOCK, BlockType::CARDS_FEATURE,
-                    ])
-                ),
-
-                Forms\Components\TextInput::make('payload.count_column')
-                    ->label('Кол-во колонок')
-                    ->hidden(
-                        fn (Forms\Get $get) => BlockType::from($get('type')) !== BlockType::NIGHT_LENSES_SELECTION
-                    ),
-                Forms\Components\Toggle::make('payload.is_slider')
-                    ->label('Слайдер')
-                    ->default(0)
-                    ->hidden(
-                        fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')), [
-                            BlockType::NIGHT_LENSES_SELECTION,
-                        ])
-                    ),
-
                 Forms\Components\Section::make()
-                    ->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::NIGHT_LENSES_PICTURES->value
-                        ? [BlockElementCards::make(BlockType::NIGHT_LENSES_PICTURES)]
+                    ->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::SERVICES_BLOCK->value
+                        ? BlockServiceCards::schema()
                         : [])
-                    ->visible(fn (Forms\Get $get): bool => (int) $get('type') === BlockType::NIGHT_LENSES_PICTURES->value),
+                    ->visible(fn (Forms\Get $get): bool => (int) $get('type') === BlockType::SERVICES_BLOCK->value),
 
                 Forms\Components\Group::make()
                     ->schema(function (Forms\Get $get): array {
