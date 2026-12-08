@@ -6,7 +6,6 @@ use App\Blocks\BlockRegistry;
 use App\Enums\BlockBackgroundType;
 use App\Enums\BlockType;
 use App\Enums\PageType;
-use App\Filament\Forms\Components\ReplaceableCuratorPicker;
 use App\Filament\Forms\Components\SafeFileUpload;
 use App\Filament\Forms\Components\SafeMediaLibraryFileUpload;
 use App\Filament\Resources\BlockResource\Pages;
@@ -194,6 +193,10 @@ class BlockResource extends Resource
                                     'block-slider-button' => 'payload.is_button',
                                     $imageCardsKey => 'images',
                                 ],
+                                BlockType::POST_TEXT->value => [
+                                    $component->generateRelativeStatePath('payload.bg_block') => 'payload.bg_block',
+                                    $component->generateRelativeStatePath('payload.image_position') => 'payload.image_position',
+                                ],
                                 default => [],
                             };
 
@@ -245,33 +248,6 @@ class BlockResource extends Resource
                             )
                         ),
 
-                    Forms\Components\Select::make('payload.author')
-                        ->columnSpanFull()
-                        ->label('Специалист')
-                        ->options(Doctor::query()->pluck('surname', 'id'))
-                        ->hidden(
-                            fn (Forms\Get $get) => ! in_array(
-                                BlockType::from($get('type')),
-                                [BlockType::AUTHOR, BlockType::EXPERT_OPINION]
-                            )
-                        ),
-
-                    Forms\Components\TextInput::make('payload.url')
-                        ->columnSpanFull()
-                        ->label('Ссылка')
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) !==
-                                BlockType::AUTHOR
-                        ),
-
-                    Forms\Components\TextInput::make('payload.theme')
-                        ->columnSpanFull()
-                        ->label('Тема статьи')
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) !==
-                                BlockType::AUTHOR
-                        ),
-
                     Forms\Components\Select::make('payload.service')
                         ->columnSpanFull()
                         ->label('Услуга')
@@ -293,66 +269,9 @@ class BlockResource extends Resource
                     Forms\Components\RichEditor::make('body_html')
                         ->label('Текст')
                         ->hidden(
-                            fn (Forms\Get $get) => ! in_array(
-                                BlockType::from($get('type')),
-                                [BlockType::WELCOME, BlockType::POST_TEXT, BlockType::EXPERT_OPINION]
-                            )
+                            fn (Forms\Get $get) => (int) $get('type') !== BlockType::WELCOME->value
                         )
                         ->columnSpan('full'),
-
-                    Forms\Components\Section::make([
-                        Forms\Components\TextInput::make('payload.fio_expert')
-                            ->label('Фио эксперта'),
-                        Forms\Components\TextInput::make('payload.position_expert')
-                            ->label('Должность эксперта'),
-                    ])
-                        ->columns(2)
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) !=
-                                BlockType::EXPERT_OPINION
-                        ),
-
-                    Forms\Components\Select::make('payload.bg_block')
-                        ->label('Цвет блока')
-                        ->options([
-                            'bg-surface' => 'Белый',
-                            'bg-surface-subdued' => 'Серый',
-                            'bg-action-primary-light' => 'Бежевый',
-                        ])
-                        ->default('bg-surface')
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::tryFrom((string) $get('type')) !== BlockType::POST_TEXT
-                        ),
-                    Forms\Components\Select::make('payload.image_position')
-                        ->label('Позиция изображения')
-                        ->options([
-                            'none' => 'Без изображения',
-                            'right' => 'Справа',
-                            'left' => 'Слева',
-                        ])
-                        ->default('right')
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::tryFrom((string) $get('type')) !== BlockType::POST_TEXT
-                        ),
-
-                    ReplaceableCuratorPicker::make('payload.curator_image_id')
-                        ->label('Изображение')
-                        ->buttonLabel('Выбрать или заменить фото')
-                        ->listDisplay()
-                        ->directory('expert-opinions')
-                        ->acceptedFileTypes([
-                            'image/jpeg',
-                            'image/png',
-                            'image/webp',
-                        ])
-                        ->required(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) ===
-                                BlockType::EXPERT_OPINION
-                        )
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) !==
-                                BlockType::EXPERT_OPINION
-                        ),
 
                     SafeMediaLibraryFileUpload::make('default')
                         ->safeImages()
@@ -361,11 +280,7 @@ class BlockResource extends Resource
                         ->responsiveImages()
                         ->openable()
                         ->hidden(
-                            fn (Forms\Get $get) => ! in_array(BlockType::from($get('type')),
-                                [
-                                    BlockType::WELCOME,
-                                    BlockType::POST_TEXT,
-                                ])
+                            fn (Forms\Get $get) => (int) $get('type') !== BlockType::WELCOME->value
                         ),
                 ]),
 

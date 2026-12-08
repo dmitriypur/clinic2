@@ -64,6 +64,9 @@ return [
         App\Blocks\Definitions\ContactsDefinition::class,
         App\Blocks\Definitions\BranchDefinition::class,
         App\Blocks\Definitions\ReviewsAltDefinition::class,
+        App\Blocks\Definitions\AuthorDefinition::class,
+        App\Blocks\Definitions\PostTextDefinition::class,
+        App\Blocks\Definitions\ExpertOpinionDefinition::class,
         // <block-generator-definitions>
     ],
 ];

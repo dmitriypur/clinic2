@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Blocks\BlockRegistry;
 use App\Enums\BlockType;
 use App\Filament\Forms\Components\ReplaceableCuratorPicker;
 use App\Filament\Resources\BlockResource\Pages\CreateBlock;
@@ -56,6 +57,8 @@ class ExpertOpinionCuratorFormTest extends TestCase
                 'default',
                 fn ($field): bool => $field instanceof SpatieMediaLibraryFileUpload && $field->isHidden(),
             );
+
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::EXPERT_OPINION));
     }
 
     public function test_admin_panel_registers_curator_plugin(): void

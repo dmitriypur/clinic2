@@ -10,6 +10,8 @@ use App\Filament\Resources\BlockResource\Pages\EditBlock;
 use App\Filament\Resources\BlockResource\Pages\ListBlocks;
 use App\Models\Block;
 use App\Models\City;
+use App\Models\CuratorMedia;
+use App\Models\Doctor;
 use App\Models\Page;
 use App\Models\Review;
 use App\Models\Staff;
@@ -398,6 +400,75 @@ class BlockResourceRegistryIntegrationTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertEquals([$review->id], $block->fresh()->payload['reviews']);
+    }
+
+    public function test_article_author_and_text_preserve_saved_fields_and_render(): void
+    {
+        $doctor = Doctor::query()->create([
+            'name' => 'Иван', 'surname' => 'Иванов', 'speciality' => 'Офтальмолог', 'job_title' => 'Врач', 'bio' => 'Биография',
+        ]);
+        $authorPayload = ['author' => $doctor->id, 'url' => 'doctor-profile', 'theme' => null];
+        $author = $this->page->blocks()->create([
+            'type' => BlockType::AUTHOR, 'title' => 'Автор', 'payload' => $authorPayload,
+        ]);
+        $postPayload = ['bg_block' => 'bg-surface-subdued', 'image_position' => 'left'];
+        $text = $this->page->blocks()->create([
+            'type' => BlockType::POST_TEXT, 'title' => 'Текст статьи', 'body_html' => '<p>Содержимое статьи</p>', 'payload' => $postPayload,
+        ]);
+        $image = $text->addMedia(UploadedFile::fake()->image('post-text.jpg'))->toMediaCollection('default');
+
+        $this->saveExistingBlock($author);
+        $this->saveExistingBlock($text);
+        $this->assertEquals($authorPayload, $author->refresh()->payload);
+        $this->assertEquals($postPayload, $text->refresh()->payload);
+        $this->assertSame('<p>Содержимое статьи</p>', $text->body_html);
+        $this->assertSame($image->id, $text->getFirstMedia('default')?->id);
+
+        $render = fn (Block $block): string => Blade::render(
+            '<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />',
+            ['block' => $block],
+        );
+        $authorHtml = $render($author);
+        $this->assertStringContainsString('Иванов', $authorHtml);
+        $this->assertStringContainsString(city_route('pages.show', ['handle' => 'doctor-profile']), $authorHtml);
+        $textHtml = $render($text);
+        $this->assertStringContainsString('Содержимое статьи', $textHtml);
+        $this->assertStringContainsString('bg-surface-subdued', $textHtml);
+        $this->assertStringContainsString($image->getUrl(), $textHtml);
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::AUTHOR));
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::POST_TEXT));
+    }
+
+    public function test_article_text_initializes_the_background_and_image_position(): void
+    {
+        Livewire::test(CreateBlock::class)
+            ->set('data.type', BlockType::POST_TEXT->value)
+            ->assertSet('data.payload.bg_block', 'bg-surface')
+            ->assertSet('data.payload.image_position', 'right');
+    }
+
+    public function test_expert_opinion_keeps_the_selected_curator_media_when_saved(): void
+    {
+        $image = UploadedFile::fake()->image('expert.png');
+        $path = $image->storeAs('expert-opinions', 'expert.png', 'public');
+        $media = CuratorMedia::query()->create([
+            'disk' => 'public', 'directory' => 'expert-opinions', 'visibility' => 'public',
+            'name' => 'expert', 'path' => $path, 'type' => 'image/png', 'ext' => 'png',
+        ]);
+        $payload = ['author' => null, 'fio_expert' => 'Иван Иванов', 'position_expert' => 'Врач', 'curator_image_id' => $media->id];
+        $block = $this->page->blocks()->create([
+            'type' => BlockType::EXPERT_OPINION, 'title' => 'Мнение эксперта', 'body_html' => '<p>Комментарий эксперта</p>',
+            'payload' => $payload,
+        ]);
+
+        $this->saveExistingBlock($block);
+        $block->refresh();
+        $this->assertEquals($payload, $block->payload);
+        $this->assertSame('<p>Комментарий эксперта</p>', $block->body_html);
+
+        $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+        $this->assertStringContainsString('Комментарий эксперта', $html);
+        $this->assertStringContainsString('expert.png', $html);
     }
 
     public function test_apparatus_blocks_initialize_their_cards_after_selecting_the_type(): void

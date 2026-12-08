@@ -59,16 +59,8 @@
             <x-block.full-price-list :block="$block"/>
             @break
 
-        @case(\App\Enums\BlockType::AUTHOR)
-            <x-block.author :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::WELCOME)
             <x-block.welcome :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::POST_TEXT)
-            <x-block.post-text :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::DETAILS)
@@ -77,10 +69,6 @@
 
         @case(\App\Enums\BlockType::UNIVERSAL_TEXT_BLOCK)
             <x-block.universal-block :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::EXPERT_OPINION)
-            <x-block.expert-opinion :block="$block"/>
             @break
 
         @case(\App\Enums\BlockType::ARTICLE_NAVIGATION)
