@@ -70,6 +70,8 @@ return [
         App\Blocks\Definitions\WelcomeDefinition::class,
         App\Blocks\Definitions\FullPriceListDefinition::class,
         App\Blocks\Definitions\PriceListDefinition::class,
+        App\Blocks\Definitions\DoctorsAltDefinition::class,
+        App\Blocks\Definitions\ArticleNavigationDefinition::class,
         // <block-generator-definitions>
     ],
 ];

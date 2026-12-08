@@ -403,6 +403,50 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         $this->assertEquals([$review->id], $block->fresh()->payload['reviews']);
     }
 
+    public function test_doctors_block_renders_legacy_selection_and_filters_exclusion_options_by_city(): void
+    {
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::DOCTORS_ALT));
+
+        $moscow = City::query()->create(['name' => 'Москва', 'slug' => 'moskva', 'active' => true]);
+        $kirov = City::query()->create(['name' => 'Киров', 'slug' => 'kirov', 'active' => true]);
+        $details = ['speciality' => 'Офтальмолог', 'job_title' => 'Врач', 'bio' => 'Биография'];
+        $doctor = Doctor::query()->create(['name' => 'Иван', 'surname' => 'Иванов'] + $details);
+        $otherCityDoctor = Doctor::query()->create(['name' => 'Пётр', 'surname' => 'Петров'] + $details);
+        $globalDoctor = Doctor::query()->create(['name' => 'Ольга', 'surname' => 'Сидорова'] + $details);
+        $doctor->cities()->attach($moscow);
+        $otherCityDoctor->cities()->attach($kirov);
+        $block = $this->page->blocks()->create([
+            'type' => BlockType::DOCTORS_ALT,
+            'title' => 'Специалисты',
+            'payload' => ['doctors' => [$doctor->id]],
+        ]);
+        $block->cities()->attach($moscow);
+
+        $render = fn (): string => Blade::render(
+            '<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" /> @stack("scripts")',
+            ['block' => $block],
+        );
+        $html = $render();
+        $this->assertStringContainsString('doctors-alt-swiper', $html);
+        $this->assertStringContainsString('Иванов', $html);
+        $this->assertStringContainsString('"@type":"Physician"', $html);
+        $this->assertStringNotContainsString('Сидорова', $html);
+
+        Livewire::test(EditBlock::class, ['record' => $block->getRouteKey()])
+            ->assertFormFieldExists('payload.excluded_doctors', fn (Select $field): bool => $field->getOptions() === [
+                $doctor->id => 'Иванов Иван',
+                $globalDoctor->id => 'Сидорова Ольга',
+            ])
+            ->set('data.payload.excluded_doctors', [$doctor->id])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEquals([$doctor->id], $block->refresh()->payload['excluded_doctors']);
+        $html = $render();
+        $this->assertStringNotContainsString('Иванов', $html);
+        $this->assertStringContainsString('Сидорова', $html);
+    }
+
     public function test_welcome_block_saves_text_and_photo_for_existing_and_new_blocks(): void
     {
         $this->assertTrue(app(BlockRegistry::class)->has(BlockType::WELCOME));

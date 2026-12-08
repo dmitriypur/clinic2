@@ -108,6 +108,18 @@ class BlockRegistryTest extends TestCase
         }
     }
 
+    public function test_every_block_type_has_a_registered_view(): void
+    {
+        $registry = app(BlockRegistry::class);
+
+        foreach (BlockType::cases() as $type) {
+            $definition = $registry->find($type);
+
+            $this->assertNotNull($definition, $type->name);
+            $this->assertTrue(View::exists($definition->view()), $type->name);
+        }
+    }
+
     public function test_it_rejects_duplicate_block_types(): void
     {
         $this->expectException(InvalidArgumentException::class);

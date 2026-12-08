@@ -6,10 +6,10 @@ use App\Blocks\BlockRegistry;
 use App\Enums\BlockBackgroundType;
 use App\Enums\BlockType;
 use App\Enums\PageType;
+use App\Filament\Forms\Components\BlockDoctorSelect;
 use App\Filament\Forms\Components\SafeFileUpload;
 use App\Filament\Resources\BlockResource\Pages;
 use App\Models\Block;
-use App\Models\Doctor;
 use App\Models\Page;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -36,45 +36,6 @@ class BlockResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-s-cube';
 
     protected static ?int $navigationSort = 2;
-
-    protected static function getDoctorOptionsQuery(?array $cityIds = null, ?string $search = null)
-    {
-        $cityIds = collect($cityIds ?? [])
-            ->filter()
-            ->values();
-
-        return Doctor::query()
-            ->publiclyVisible()
-            ->when($cityIds->isNotEmpty(), function ($query) use ($cityIds) {
-                $query->where(function ($doctorQuery) use ($cityIds) {
-                    $doctorQuery
-                        ->whereHas('cities', fn ($cityQuery) => $cityQuery->whereIn('cities.id', $cityIds))
-                        ->orDoesntHave('cities');
-                });
-            })
-            ->when(
-                filled($search),
-                fn ($query) => $query->where(function ($doctorQuery) use ($search) {
-                    $doctorQuery
-                        ->where('surname', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%")
-                        ->orWhereRaw("CONCAT(surname, ' ', name) LIKE ?", ["%{$search}%"]);
-                })
-            )
-            ->orderBy('surname')
-            ->orderBy('name');
-    }
-
-    protected static function getDoctorLabels(array $doctorIds): array
-    {
-        return Doctor::query()
-            ->whereIn('id', $doctorIds)
-            ->orderBy('surname')
-            ->orderBy('name')
-            ->get()
-            ->mapWithKeys(fn (Doctor $doctor) => [$doctor->id => trim($doctor->surname.' '.$doctor->name)])
-            ->all();
-    }
 
     public static function form(Form $form): Form
     {
@@ -206,30 +167,6 @@ class BlockResource extends Resource
                                 }
                             }
                         }),
-
-                    Forms\Components\Select::make('payload.excluded_doctors')
-                        ->multiple()
-                        ->columnSpanFull()
-                        ->label('Исключить специалистов')
-                        ->options(fn (Forms\Get $get): array => static::getDoctorOptionsQuery($get('cities'))
-                            ->limit(200)
-                            ->get()
-                            ->mapWithKeys(fn (Doctor $doctor) => [$doctor->id => trim($doctor->surname.' '.$doctor->name)])
-                            ->all())
-                        ->searchable()
-                        ->getSearchResultsUsing(fn (string $search, Forms\Get $get): array => static::getDoctorOptionsQuery($get('cities'), $search)
-                            ->limit(50)
-                            ->get()
-                            ->mapWithKeys(fn (Doctor $doctor) => [$doctor->id => trim($doctor->surname.' '.$doctor->name)])
-                            ->all())
-                        ->getOptionLabelsUsing(fn (array $values): array => static::getDoctorLabels($values))
-                        ->helperText('Если поле пустое, блок покажет всех активных врачей выбранного города. В списке доступны врачи выбранных городов и врачи без привязки к городу.')
-                        ->hidden(
-                            fn (Forms\Get $get) => ! in_array(
-                                BlockType::from($get('type')),
-                                [BlockType::DOCTORS_ALT]
-                            )
-                        ),
                 ]),
 
                 Forms\Components\Group::make()
@@ -376,22 +313,9 @@ class BlockResource extends Resource
                             ->multiple()
                             ->searchable()
                             ->live(),
-                        Forms\Components\Select::make('doctor_ids')
+                        BlockDoctorSelect::make('doctor_ids', 'city_ids')
                             ->label('Специалисты для исключения')
-                            ->multiple()
                             ->required()
-                            ->options(fn (Forms\Get $get): array => static::getDoctorOptionsQuery($get('city_ids'))
-                                ->limit(200)
-                                ->get()
-                                ->mapWithKeys(fn (Doctor $doctor) => [$doctor->id => trim($doctor->surname.' '.$doctor->name)])
-                                ->all())
-                            ->searchable()
-                            ->getSearchResultsUsing(fn (string $search, Forms\Get $get): array => static::getDoctorOptionsQuery($get('city_ids'), $search)
-                                ->limit(50)
-                                ->get()
-                                ->mapWithKeys(fn (Doctor $doctor) => [$doctor->id => trim($doctor->surname.' '.$doctor->name)])
-                                ->all())
-                            ->getOptionLabelsUsing(fn (array $values): array => static::getDoctorLabels($values))
                             ->helperText('Выбранные врачи будут добавлены в список исключений у всех отмеченных блоков типа "Специалисты (альтернативный)".'),
                     ])
                     ->modalHeading('Исключить врачей у выбранных блоков')

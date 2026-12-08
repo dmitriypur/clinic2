@@ -39,26 +39,5 @@
 
     @if($blockDefinition)
         @include($blockDefinition->view(), $blockDefinition->viewData($block))
-    @else
-        @switch($block->type)
-        @case(\App\Enums\BlockType::DOCTORS_ALT)
-            <div class="container">
-                <x-block.doctors-alt :block="$block"/>
-            </div>
-            @break
-
-        @case(\App\Enums\BlockType::DETAILS)
-            <x-block.details :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::UNIVERSAL_TEXT_BLOCK)
-            <x-block.universal-block :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::ARTICLE_NAVIGATION)
-            <x-article-navigation :page="$page"/>
-            @break
-
-        @endswitch
     @endif
 </section>
