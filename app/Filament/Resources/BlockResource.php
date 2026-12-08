@@ -7,12 +7,10 @@ use App\Enums\BlockBackgroundType;
 use App\Enums\BlockType;
 use App\Enums\PageType;
 use App\Filament\Forms\Components\SafeFileUpload;
-use App\Filament\Forms\Components\SafeMediaLibraryFileUpload;
 use App\Filament\Resources\BlockResource\Pages;
 use App\Models\Block;
 use App\Models\Doctor;
 use App\Models\Page;
-use App\Models\Service;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -209,21 +207,6 @@ class BlockResource extends Resource
                             }
                         }),
 
-                    Forms\Components\Group::make()
-                        ->schema(fn (Forms\Get $get): array => (int) $get('type') === BlockType::WELCOME->value ? [
-                            Forms\Components\TextInput::make('payload.image_title')
-                                ->columnSpanFull()
-                                ->label('Заголовок фото'),
-                        ] : [])
-                        ->columnSpanFull(),
-                    Forms\Components\TextInput::make('payload.image_subtitle')
-                        ->columnSpanFull()
-                        ->label('Подзаголовок фото')
-                        ->hidden(
-                            fn (Forms\Get $get) => BlockType::from($get('type')) !==
-                                BlockType::WELCOME
-                        ),
-
                     Forms\Components\Select::make('payload.excluded_doctors')
                         ->multiple()
                         ->columnSpanFull()
@@ -246,41 +229,6 @@ class BlockResource extends Resource
                                 BlockType::from($get('type')),
                                 [BlockType::DOCTORS_ALT]
                             )
-                        ),
-
-                    Forms\Components\Select::make('payload.service')
-                        ->columnSpanFull()
-                        ->label('Услуга')
-                        ->options(
-                            Service::query()
-                                ->pluck('title', 'uuid')
-                        )
-                        ->required(
-                            fn (Forms\Get $get) => in_array($get('type'), [
-                                BlockType::PRICE_LIST->value,
-                            ])
-                        )
-                        ->hidden(
-                            fn (Forms\Get $get) => ! in_array($get('type'), [
-                                BlockType::PRICE_LIST->value,
-                            ])
-                        ),
-
-                    Forms\Components\RichEditor::make('body_html')
-                        ->label('Текст')
-                        ->hidden(
-                            fn (Forms\Get $get) => (int) $get('type') !== BlockType::WELCOME->value
-                        )
-                        ->columnSpan('full'),
-
-                    SafeMediaLibraryFileUpload::make('default')
-                        ->safeImages()
-                        ->label('Изображение')
-                        ->imageEditor()
-                        ->responsiveImages()
-                        ->openable()
-                        ->hidden(
-                            fn (Forms\Get $get) => (int) $get('type') !== BlockType::WELCOME->value
                         ),
                 ]),
 

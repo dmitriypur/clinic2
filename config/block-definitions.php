@@ -67,6 +67,9 @@ return [
         App\Blocks\Definitions\AuthorDefinition::class,
         App\Blocks\Definitions\PostTextDefinition::class,
         App\Blocks\Definitions\ExpertOpinionDefinition::class,
+        App\Blocks\Definitions\WelcomeDefinition::class,
+        App\Blocks\Definitions\FullPriceListDefinition::class,
+        App\Blocks\Definitions\PriceListDefinition::class,
         // <block-generator-definitions>
     ],
 ];

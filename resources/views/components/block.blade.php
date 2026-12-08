@@ -47,22 +47,6 @@
             </div>
             @break
 
-        @case(\App\Enums\BlockType::PRICE_LIST)
-            <x-block.price-list
-                :block="$block"
-                :title="$pageTitle"
-                :description="$pageDescription"
-            />
-            @break
-
-        @case(\App\Enums\BlockType::FULL_PRICE_LIST)
-            <x-block.full-price-list :block="$block"/>
-            @break
-
-        @case(\App\Enums\BlockType::WELCOME)
-            <x-block.welcome :block="$block"/>
-            @break
-
         @case(\App\Enums\BlockType::DETAILS)
             <x-block.details :block="$block"/>
             @break

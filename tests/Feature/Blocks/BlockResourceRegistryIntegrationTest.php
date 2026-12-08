@@ -14,6 +14,7 @@ use App\Models\CuratorMedia;
 use App\Models\Doctor;
 use App\Models\Page;
 use App\Models\Review;
+use App\Models\Service;
 use App\Models\Staff;
 use App\Services\CityService;
 use Filament\Facades\Filament;
@@ -400,6 +401,67 @@ class BlockResourceRegistryIntegrationTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertEquals([$review->id], $block->fresh()->payload['reviews']);
+    }
+
+    public function test_welcome_block_saves_text_and_photo_for_existing_and_new_blocks(): void
+    {
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::WELCOME));
+
+        $payload = ['image_title' => 'Главный врач', 'image_subtitle' => 'Офтальмолог'];
+        $body = '<p>Первый абзац</p><p>Второй абзац</p><p>Третий абзац</p><p>Продолжение обращения</p>';
+        $block = $this->page->blocks()->create([
+            'type' => BlockType::WELCOME, 'title' => 'Обращение', 'body_html' => $body, 'payload' => $payload,
+        ]);
+        $photo = $block->addMedia(UploadedFile::fake()->image('doctor.jpg'))->toMediaCollection('default');
+
+        $this->saveExistingBlock($block);
+
+        $block->refresh();
+        $this->assertSame($payload, $block->payload);
+        $this->assertSame($body, $block->body_html);
+        $this->assertSame($photo->id, $block->getFirstMedia('default')?->id);
+        $html = Blade::render('<x-block :block="$block" breadcrumbs-title="" page-title="" page-description="" />', ['block' => $block]);
+        $this->assertStringContainsString($photo->getUrl(), $html);
+        $this->assertStringContainsString('Главный врач', $html);
+        $this->assertStringContainsString('Продолжение обращения', $html);
+        $this->assertStringContainsString('Читать далее', $html);
+
+        $this->createBlock([
+            'type' => BlockType::WELCOME->value,
+            'title' => 'Новое обращение',
+            'body_html' => $body,
+            'payload' => $payload,
+        ], ['data.default' => [UploadedFile::fake()->image('new-doctor.jpg')]]);
+
+        $created = $this->page->blocks()->where('title', 'Новое обращение')->firstOrFail();
+        $this->assertSame($payload, $created->payload);
+        $this->assertSame($body, $created->body_html);
+        $this->assertSame('new-doctor', $created->getFirstMedia('default')?->name);
+    }
+
+    public function test_service_price_list_requires_a_service_and_saves_the_selected_uuid(): void
+    {
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::PRICE_LIST));
+
+        $service = Service::query()->create(['title' => 'Консультация', 'is_active' => true]);
+
+        Livewire::test(CreateBlock::class)
+            ->fillForm(['page_id' => $this->page->id, 'title' => 'Цены', 'anchor' => 'prices'])
+            ->set('data.type', BlockType::PRICE_LIST->value)
+            ->assertFormFieldIsVisible('payload.service')
+            ->assertFormFieldExists(
+                'payload.service',
+                fn (Select $field): bool => ($field->getOptions()[$service->uuid] ?? null) === $service->title,
+            )
+            ->call('create')
+            ->assertHasFormErrors(['payload.service' => 'required'])
+            ->set('data.payload.service', $service->uuid)
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $block = $this->page->blocks()->where('type', BlockType::PRICE_LIST)->firstOrFail();
+        $this->saveExistingBlock($block);
+        $this->assertSame($service->uuid, $block->refresh()->payload['service']);
     }
 
     public function test_article_author_and_text_preserve_saved_fields_and_render(): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Blocks;
 
+use App\Blocks\BlockRegistry;
 use App\Enums\BlockType;
 use App\Models\Block;
 use App\Models\City;
@@ -53,6 +54,8 @@ class ServicePriceListRenderTest extends TestCase
             $this->assertStringContainsString('Первичный приём', $html);
             $this->assertStringContainsString('(дополнение)', $html);
             $this->assertStringContainsString($amount.' ₽', $html);
+            $this->assertStringContainsString('"name":"Service page title"', $html);
+            $this->assertStringContainsString('"description":"Service page description"', $html);
             $this->assertStringContainsString('"price":"'.$amount.'"', $html);
             $this->assertStringNotContainsString('Услуга без цены', $html);
             $this->assertSame($hasOldPrice, str_contains($html, '1 500 ₽'));
@@ -77,10 +80,33 @@ class ServicePriceListRenderTest extends TestCase
         }
     }
 
+    public function test_full_price_list_renders_the_catalog_for_the_current_city(): void
+    {
+        $this->assertTrue(app(BlockRegistry::class)->has(BlockType::FULL_PRICE_LIST));
+
+        $moscow = City::query()->create(['name' => 'Москва', 'slug' => 'moskva', 'is_default' => true, 'active' => true]);
+        $kirov = City::query()->create(['name' => 'Киров', 'slug' => 'kirov', 'active' => true]);
+        $service = $this->createService('Консультации');
+        $item = $this->createService('Первичный приём', $service);
+        ServicePrice::query()->create(['service_id' => $item->id, 'city_id' => $moscow->id, 'price' => 1200]);
+        ServicePrice::query()->create(['service_id' => $item->id, 'city_id' => null, 'price' => 900]);
+        $block = new Block(['type' => BlockType::FULL_PRICE_LIST, 'title' => 'Прайс-лист на все услуги']);
+
+        foreach ([[$moscow, '1 200', '900'], [$kirov, '900', '1 200']] as [$city, $amount, $otherAmount]) {
+            app(CityService::class)->setCurrentCity($city);
+            $html = Str::squish($this->renderPriceList($block));
+
+            $this->assertStringContainsString('Консультации', $html);
+            $this->assertStringContainsString('Первичный приём', $html);
+            $this->assertStringContainsString($amount.' руб.', $html);
+            $this->assertStringNotContainsString($otherAmount.' руб.', $html);
+        }
+    }
+
     private function renderPriceList(Block $block): string
     {
         return Blade::render(
-            '<x-block :block="$block" breadcrumbs-title="" page-title="Услуга" page-description="" /> @stack("scripts")',
+            '<x-block :block="$block" breadcrumbs-title="" page-title="Service page title" page-description="Service page description" /> @stack("scripts")',
             ['block' => $block],
         );
     }
