@@ -10,10 +10,61 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
 use Tests\TestCase;
 
 class SetCityMiddlewareUtmRedirectTest extends TestCase
 {
+    public function test_manual_city_switch_keeps_kirov_on_a_moscow_campaign_url(): void
+    {
+        $moscow = new City([
+            'slug' => 'moskva',
+            'is_default' => true,
+            'active' => true,
+            'utm_phones' => [[
+                'source' => 'yandex_direct',
+                'medium' => [[
+                    'name' => 'poisk',
+                    'campaign' => [['name' => '716448930']],
+                ]],
+            ]],
+        ]);
+        $moscow->id = 1;
+        $kirov = new City(['slug' => 'kirov', 'is_default' => false, 'active' => true]);
+        $kirov->id = 2;
+
+        Cache::put('default_city', $moscow);
+        Cache::put('city_by_slug_moskva', $moscow);
+        Cache::put('city_by_slug_kirov', $kirov);
+        Cache::put('active_cities', new EloquentCollection([$moscow, $kirov]));
+
+        $cityService = new CityService();
+        $middleware = new SetCityMiddleware($cityService, $this->createMock(GeoIpService::class));
+        $renderCity = static fn () => response($cityService->getCurrentCity()?->slug);
+        $utmQuery = 'utm_source=yandex_direct&utm_medium=poisk&utm_campaign=716448930';
+        $landing = Request::create('/?' . $utmQuery, 'GET');
+        $landing->setRouteResolver(static fn () => (new Route('GET', '/', $renderCity))->bind($landing));
+        $this->assertSame('moskva', $middleware->handle($landing, $renderCity)->getContent());
+
+        $switch = Request::create('/?' . $utmQuery . '&force_city=kirov', 'GET');
+        $location = $middleware->handle($switch, $renderCity)->headers->get('Location');
+        $this->assertSame(url('/kirov?' . $utmQuery), $location);
+
+        $cookies = [];
+        foreach (Cookie::getQueuedCookies() as $cookie) {
+            $cookies[$cookie->getName()] = $cookie->getValue();
+        }
+
+        $destination = Request::create($location, 'GET', [], $cookies);
+        $route = (new Route('GET', '{city}', $renderCity))->bind($destination);
+        $destination->setRouteResolver(static fn () => $route);
+        $response = $middleware->handle($destination, $renderCity);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('kirov', $response->getContent());
+    }
+
     /** @test */
     public function root_page_redirects_to_city_matched_by_utm_medium(): void
     {

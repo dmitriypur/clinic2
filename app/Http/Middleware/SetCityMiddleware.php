@@ -162,6 +162,11 @@ class SetCityMiddleware
             return null;
         }
 
+        $rememberedCity = $this->resolveRememberedCity($request);
+        if ($rememberedCity && $this->hasManualCityOverrideForRememberedCity($request, $rememberedCity)) {
+            return null;
+        }
+
         $this->rememberCity($matchedCity);
         $this->forgetDetectedCity($request);
         $this->markMismatchCheckAsSkipped($request);
