@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Enums\PageType;
+use App\Filament\Actions\Tables\ReplicatePageAction;
 use App\Filament\Resources\Concerns\HasCitySeoVariablesHint;
 use App\Filament\Resources\PageResource\Pages;
 use App\Filament\Resources\PageResource\RelationManagers;
@@ -163,6 +164,7 @@ class PageResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                ReplicatePageAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\DeleteBulkAction::make(),
