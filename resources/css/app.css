@@ -1330,3 +1330,8 @@
         visibility: visible;
     }
 }
+
+#child-doctors:has([value="baby"]:checked) [data-min-age]:not([data-min-age="0"]),
+#child-doctors:has([value="preschool"]:checked) [data-min-age="7"] {
+    display: none;
+}

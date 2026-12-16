@@ -73,6 +73,7 @@ return [
         App\Blocks\Definitions\DoctorsAltDefinition::class,
         App\Blocks\Definitions\ArticleNavigationDefinition::class,
         App\Blocks\Definitions\VisionQuizDefinition::class,
+        App\Blocks\Definitions\ChildLandingDefinition::class,
         // <block-generator-definitions>
     ],
 ];

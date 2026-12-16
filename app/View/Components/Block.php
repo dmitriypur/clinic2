@@ -37,6 +37,10 @@ class Block extends Component
 
     public function shouldRender(): bool
     {
+        if ($this->block->type === BlockType::CHILD_LANDING) {
+            return app(\App\Services\CityService::class)->getCurrentCity()?->slug === 'moskva';
+        }
+
         if ($this->block->type === BlockType::ARTICLE_NAVIGATION) {
             return $this->page?->type === \App\Enums\PageType::Posts;
         }
@@ -79,6 +83,10 @@ class Block extends Component
             case strval(BlockBackgroundType::BEIGE->value):
                 $bg = 'bg-action-primary-light';
                 break;
+        }
+
+        if ($this->block->type === BlockType::CHILD_LANDING) {
+            return $bg;
         }
 
         return implode(' ', array_filter([

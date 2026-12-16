@@ -1,5 +1,5 @@
 <section
-    class="flex flex-col scroll-mt-16 scroll-smooth lg:scroll-mt-28 {{ $className }} {{ !$block->show_on_mobile ? 'md-down:visually-hidden' : '' }} {{ $block->hide_on_desctop ? 'md:visually-hidden' : '' }}"
+    class="flex flex-col scroll-mt-16 scroll-smooth lg:scroll-mt-28 {{ $className }} {{ $attributes->get('class') }} {{ !$block->show_on_mobile ? 'md-down:visually-hidden' : '' }} {{ $block->hide_on_desctop ? 'md:visually-hidden' : '' }}"
     {{ $block->anchor ? 'id='. $block->anchor : null }}>
 
     @if ($block->show_breadcrumbs)

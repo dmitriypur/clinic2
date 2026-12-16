@@ -129,6 +129,7 @@ enum BlockType: int
     case DIAGNOSTIC_ASSESSMENT = 86;
 
     case VISION_QUIZ = 87;
+    case CHILD_LANDING = 88;
 
     // <block-generator-cases>
 
@@ -209,6 +210,7 @@ enum BlockType: int
             self::KIDS_OPTICS_SCHOOL_SLIDER => 'Отличный выбор для школы «Детская оптика»',
             self::KIDS_OPTICS_CALLBACK => 'Блок «Подбор очков и обратный звонок»',
             self::SERVICE_HERO => 'Hero-баннер услуги',
+            self::CHILD_LANDING => 'Лендинг — Приём детского офтальмолога',
             self::VISION_QUIZ => 'Квиз «Зрение ребёнка»',
             self::DIAGNOSTIC_ASSESSMENT => 'Что мы оцениваем на диагностике',
         };
