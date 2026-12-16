@@ -47,6 +47,26 @@ final class ChildLandingDefinition extends AbstractBlockDefinition
         return $steps;
     }
 
+    public function landingServices(Block $catalog): ?Block
+    {
+        $handles = [
+            'myopia', 'podbor-nochnyh-linz-rebenku', 'ochki-s-linzami-stellest',
+            'podbor-linz-dlja-detej', 'lecenie-kosoglaziia', 'lechenie-ambliopii-u-detei',
+            'vizualnaja-terapija-dlja-glaz', 'apparatnoe-lechenie-zrenija-u-detej',
+        ];
+        $cards = collect($catalog->payload['services'] ?? [])->keyBy('services');
+        $selected = collect($handles)->map(fn ($handle) => $cards->get($handle))->filter()->values();
+        if ($selected->isEmpty()) {
+            return null;
+        }
+
+        $block = clone $catalog;
+        $block->payload = ['services' => $selected->all()];
+        $block->settings = ['title_hidden' => true];
+
+        return $block;
+    }
+
     public function viewData(Block $block): array
     {
         $types = [BlockType::BANNER_APPOINTMENT, BlockType::REVIEWS_ALT, BlockType::FAQ];
@@ -79,6 +99,10 @@ final class ChildLandingDefinition extends AbstractBlockDefinition
                 return [trim($doctor->surname).' '.$initials => $doctor];
             });
 
+        $catalog = Block::query()->where('type', BlockType::SERVICES_BLOCK)
+            ->whereHas('page', fn ($query) => $query->where('handle', 'services')->where('active', true))
+            ->with('media')->first();
+
         $quiz = new Block();
         $quiz->type = BlockType::VISION_QUIZ;
         $quiz->payload = ['quiz_doctor' => $doctorsByName->get('Видлацкая А.Д.')?->id];
@@ -86,6 +110,7 @@ final class ChildLandingDefinition extends AbstractBlockDefinition
 
         return [
             'sections' => $sections,
+            'landingServices' => $catalog ? $this->landingServices($catalog) : null,
             'bookingSteps' => $this->bookingSteps(),
             'faq' => $sections->get('FAQ'),
             'doctors' => $doctorNames->map(fn (string $name) => $doctorsByName->get($name))->filter()->values(),

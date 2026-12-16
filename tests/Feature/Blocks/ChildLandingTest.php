@@ -53,4 +53,18 @@ class ChildLandingTest extends TestCase
         $component = new BlockComponent($block, '', '', '');
         $this->assertDoesNotMatchRegularExpression('/p[tyb]-/', $component->className());
     }
+
+    public function test_landing_selects_services_in_order_without_changing_the_catalog(): void
+    {
+        $catalog = new Block();
+        $catalog->payload = ['services' => [
+            ['services' => 'podbor-linz-dlja-detej', 'media_collection' => 'lenses'],
+            ['services' => 'other'],
+            ['services' => 'myopia', 'media_collection' => 'eyes'],
+        ]];
+        $definition = app(BlockRegistry::class)->find(BlockType::CHILD_LANDING);
+        $selected = $definition->landingServices($catalog);
+        $this->assertSame(['eyes', 'lenses'], array_column($selected->payload['services'], 'media_collection'));
+        $this->assertCount(3, $catalog->payload['services']);
+    }
 }

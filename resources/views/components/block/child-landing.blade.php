@@ -120,7 +120,7 @@
                     </label>
                 @endforeach
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 content-center">
                 @foreach($doctors as $doctor)
                     <div class="min-w-0" data-min-age="{{ $doctor->age_min_months / 12 }}">
                         <x-doctor-card-alt :doctor="$doctor" />
@@ -155,19 +155,14 @@
     @if($faq)
         <x-block class="py-10" :block="$faq" :breadcrumbs-title="$breadcrumbsTitle" :page-title="$pageTitle" :page-description="$pageDescription"/>
     @endif
-    <div class="container py-10">
-        <h2 class="text-center text-2xl md:text-4xl font-semibold mb-4">Если нужна коррекция или лечение</h2>
-        <p class="text-center mb-6">Приём — первый шаг. Врач расскажет о вариантах, а решение остаётся за вами.</p>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach([
-                'Близорукость' => 'myopia', 'Ночные линзы' => 'podbor-nochnyh-linz-rebenku',
-                'Очки Stellest' => 'ochki-s-linzami-stellest', 'Мягкие линзы' => 'podbor-kontaktnyh-linz',
-                'Косоглазие' => 'lecenie-kosoglaziia', 'Амблиопия' => 'lechenie-ambliopii-u-detei',
-                'Визуальная терапия' => 'vizualnaja-terapija-dlja-glaz', 'Аппаратное лечение' => 'apparatnoe-lechenie-zrenija-u-detej',
-            ] as $label => $handle)
-                <a class="flex justify-between rounded-xl bg-surface-subdued p-4 hover:underline" href="{{ city_url('/'.$handle) }}">{{ $label }} <span>›</span></a>
-            @endforeach
+    @if($landingServices)
+        <div id="child-services" class="bg-surface-subdued py-10 md:[&_.grid]:grid-cols-1 lg:[&_.grid]:grid-cols-2">
+            <div class="container text-center">
+                <h2 class="text-2xl md:text-4xl font-semibold mb-4">Если нужна коррекция или лечение</h2>
+                <p class="mb-6">Приём — первый шаг. Врач расскажет о вариантах, а решение остаётся за вами.</p>
+            </div>
+            @include('components.block.services-block', ['block' => $landingServices])
         </div>
-    </div>
+    @endif
     @include('components.banner.specialist-callback')
 </div>
