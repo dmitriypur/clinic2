@@ -29,7 +29,7 @@
         <p>Партнёр Национального фонда защиты детского зрения</p>
         <a href="#child-REVIEWS_ALT">Отзывы на Яндекс Картах, ПроДокторов и СберЗдоровье</a>
         <a href="{{ city_url('/licenzii-i-iuridiceskaia-informaciia') }}">Лицензия Минздрава</a>
-        <a href="#child-doctors">8 врачей принимают детей</a>
+        <a href="#child-doctors">{{ $doctors->count() === 8 ? "8 врачей принимают детей" : "Врачи, которые принимают детей" }}</a>
     </div>
     <div class="bg-surface-subdued pt-10">
         <div class="container">
@@ -120,16 +120,10 @@
                     </label>
                 @endforeach
             </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                @foreach($doctors as [$name, $experience, $age])
-                    @php($uuid = $doctorIds->get($name))
-                    <div class="rounded-2xl bg-white p-5" data-min-age="{{ $age }}">
-                        <span class="text-sm rounded-full bg-blue-100 px-3 py-1">Принимает с {{ $age }} лет</span>
-                        <h3 class="font-semibold text-xl mt-3">{{ $name }}</h3>
-                        <p class="mb-4">Офтальмолог, стаж {{ $experience }}</p>
-                        <button class="border border-current rounded-xl p-3 w-full hover:border-transparent hover:bg-gradient-to-r hover:from-[#FF7D00] hover:to-[#FF9A00] hover:text-white"
-                                type="button" data-appointment-entry="doctor" data-doctor-id="{{ $uuid }}"
-                                data-doctor-callback-target="otpravka-formy">Записаться</button>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($doctors as $doctor)
+                    <div class="min-w-0" data-min-age="{{ $doctor->age_min_months / 12 }}">
+                        <x-doctor-card-alt :doctor="$doctor" />
                     </div>
                 @endforeach
             </div>

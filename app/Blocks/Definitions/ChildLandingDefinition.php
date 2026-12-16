@@ -65,15 +65,13 @@ final class ChildLandingDefinition extends AbstractBlockDefinition
             $reviews->title = 'Что говорят родители';
         }
 
-        $doctors = [
-            ['Вершинина Н.С.', '24 года', 0], ['Левочкина Е.В.', '22 года', 0],
-            ['Растопчина А.А.', '16 лет', 0], ['Комиссарова О.Ю.', '14 лет', 0],
-            ['Рубанова Д.Р.', '12 лет', 0], ['Видлацкая А.Д.', '6 лет', 3],
-            ['Казакова А.С.', '7 лет', 3], ['Жердева Е.А.', '2 года', 7],
-        ];
-        $surnames = array_map(fn ($doctor) => explode(' ', $doctor[0])[0], $doctors);
+        $doctorNames = collect([
+            'Вершинина Н.С.', 'Левочкина Е.В.', 'Растопчина А.А.', 'Комиссарова О.Ю.',
+            'Рубанова Д.Р.', 'Видлацкая А.Д.', 'Казакова А.С.', 'Жердева Е.А.',
+        ]);
+        $surnames = $doctorNames->map(fn (string $name) => explode(' ', $name)[0]);
         $doctorsByName = Doctor::query()->publiclyVisible()->whereIn('surname', $surnames)
-            ->get(['id', 'uuid', 'surname', 'name'])
+            ->with('media')->get()
             ->mapWithKeys(function (Doctor $doctor) {
                 $names = preg_split('/\s+/u', trim($doctor->name));
                 $initials = implode('', array_map(fn ($name) => mb_substr($name, 0, 1).'.', $names));
@@ -90,8 +88,7 @@ final class ChildLandingDefinition extends AbstractBlockDefinition
             'sections' => $sections,
             'bookingSteps' => $this->bookingSteps(),
             'faq' => $sections->get('FAQ'),
-            'doctors' => $doctors,
-            'doctorIds' => $doctorsByName->map(fn (Doctor $doctor) => $doctor->uuid),
+            'doctors' => $doctorNames->map(fn (string $name) => $doctorsByName->get($name))->filter()->values(),
             'hero' => $sections->get('BANNER_APPOINTMENT'),
             'quizBlock' => $quiz,
             'quizData' => app(VisionQuizDefinition::class)->viewData($quiz),
