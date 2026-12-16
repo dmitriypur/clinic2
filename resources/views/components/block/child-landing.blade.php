@@ -50,7 +50,7 @@
             </div>
         </div>
         <div id="child-quiz" class="scroll-mt-28 [&>div>div]:bg-blue-100">
-            @include('components.block.vision-quiz', ['block' => $quizBlock] + $quizData)
+            @include('components.block.vision-quiz', ['block' => $quizBlock, 'landingDoctorCard' => true] + $quizData)
         </div>
     </div>
     <div class="container py-10">

@@ -72,17 +72,18 @@ final class ChildLandingDefinition extends AbstractBlockDefinition
             ['Казакова А.С.', '7 лет', 3], ['Жердева Е.А.', '2 года', 7],
         ];
         $surnames = array_map(fn ($doctor) => explode(' ', $doctor[0])[0], $doctors);
-        $doctorIds = Doctor::query()->publiclyVisible()->whereIn('surname', $surnames)
-            ->get(['uuid', 'surname', 'name'])
+        $doctorsByName = Doctor::query()->publiclyVisible()->whereIn('surname', $surnames)
+            ->get(['id', 'uuid', 'surname', 'name'])
             ->mapWithKeys(function (Doctor $doctor) {
                 $names = preg_split('/\s+/u', trim($doctor->name));
                 $initials = implode('', array_map(fn ($name) => mb_substr($name, 0, 1).'.', $names));
 
-                return [trim($doctor->surname).' '.$initials => $doctor->uuid];
+                return [trim($doctor->surname).' '.$initials => $doctor];
             });
 
         $quiz = new Block();
         $quiz->type = BlockType::VISION_QUIZ;
+        $quiz->payload = ['quiz_doctor' => $doctorsByName->get('Видлацкая А.Д.')?->id];
         $quiz->title = 'Ответьте на вопросы — подберём дальнейший план лечения и диагностики';
 
         return [
@@ -90,7 +91,7 @@ final class ChildLandingDefinition extends AbstractBlockDefinition
             'bookingSteps' => $this->bookingSteps(),
             'faq' => $sections->get('FAQ'),
             'doctors' => $doctors,
-            'doctorIds' => $doctorIds,
+            'doctorIds' => $doctorsByName->map(fn (Doctor $doctor) => $doctor->uuid),
             'hero' => $sections->get('BANNER_APPOINTMENT'),
             'quizBlock' => $quiz,
             'quizData' => app(VisionQuizDefinition::class)->viewData($quiz),

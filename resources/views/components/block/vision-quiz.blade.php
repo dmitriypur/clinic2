@@ -11,9 +11,16 @@
                 </div>
                 <div>
                     <p class="font-semibold lg:text-xl">{{ $doctor?->full_name ?: 'Детский офтальмолог' }}</p>
-                    <p class="text-sm mt-1">{{ $doctor?->job_title ?: 'Поможем подготовиться к приёму' }}</p>
-                    @if (filled($doctor?->extra['seniority'] ?? null))
-                        <p class="text-sm">{{ $doctor->extra['seniority'] }}</p>
+                    @if(($landingDoctorCard ?? false) && $doctor)
+                        <p class="text-sm mt-1 font-semibold">
+                            {{ explode(',', $doctor->speciality)[0] }}@if(filled($doctor->extra['seniority'] ?? null)), стаж {{ $doctor->extra['seniority'] }}@endif
+                        </p>
+                        <p class="mt-3 text-sm">Вопросы составлены врачами клиники.</p>
+                    @else
+                        <p class="text-sm mt-1">{{ $doctor?->job_title ?: 'Поможем подготовиться к приёму' }}</p>
+                        @if (filled($doctor?->extra['seniority'] ?? null))
+                            <p class="text-sm">{{ $doctor->extra['seniority'] }}</p>
+                        @endif
                     @endif
                 </div>
             </aside>
