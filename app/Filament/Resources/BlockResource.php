@@ -123,9 +123,14 @@ class BlockResource extends Resource
                         })
                         ->default(BlockType::HTML->value)
                         ->reactive()
-                        ->afterStateUpdated(function (Forms\Components\Select $component, Forms\Get $get, $state): void {
+                        ->afterStateUpdated(function (Forms\Components\Select $component, Forms\Get $get, Forms\Set $set, $state): void {
                             $imageCardsKey = $component->generateRelativeStatePath('images');
+                            if ((int) $state === BlockType::VISION_QUIZ->value && blank($get('title'))) {
+                                $set('title', 'Ответьте на 5 вопросов — поможем подобрать приём для ребёнка');
+                            }
+
                             $fields = match ((int) $state) {
+                                BlockType::VISION_QUIZ->value => ['vision-quiz' => 'payload.quiz'],
                                 BlockType::APPARATUS_TREATMENT->value => ['apparatus-treatment-sections' => 'payload.sections'],
                                 BlockType::APPARATUS_METHODS->value => ['apparatus-methods-items' => 'payload.items'],
                                 BlockType::ELEMENTS_ITEM_ROW->value,

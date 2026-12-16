@@ -53,7 +53,9 @@ class CallbackRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:255'],
             'source' => ['nullable', 'string', 'in:site,vk_mini_app'],
             'type' => ['nullable', 'string', 'in:' . self::TYPE_CALLBACK_NEW],
-            'privacy' => ['nullable', 'accepted'],
+            'contact_method' => ['sometimes', 'required', 'string', 'in:Звонок,Telegram,WhatsApp'],
+            'comment' => ['sometimes', 'required', 'string', 'max:5000'],
+            'privacy' => ['required_with:contact_method,comment', 'nullable', 'accepted'],
         ];
     }
 }

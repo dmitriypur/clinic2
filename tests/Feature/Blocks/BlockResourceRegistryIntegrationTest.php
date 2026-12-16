@@ -133,6 +133,28 @@ class BlockResourceRegistryIntegrationTest extends TestCase
         }
     }
 
+    public function test_vision_quiz_starts_populated_and_preserves_edits(): void
+    {
+        $form = Livewire::test(CreateBlock::class)
+            ->set('data.page_id', $this->page->id)
+            ->set('data.type', BlockType::VISION_QUIZ->value);
+
+        $this->assertCount(5, $form->get('data.payload.quiz.questions'));
+        $this->assertCount(8, $form->get('data.payload.quiz.questions.1.answers'));
+        $this->assertNotEmpty($form->get('data.title'));
+        $form->set('data.payload.quiz.questions.0.title', 'Возраст ребёнка')
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $block = Block::query()->where('type', BlockType::VISION_QUIZ)->firstOrFail();
+        $this->saveExistingBlock($block);
+        $quiz = $block->refresh()->payload['quiz'];
+        $this->assertArrayNotHasKey('results', $quiz);
+        $this->assertSame('Возраст ребёнка', $quiz['questions'][0]['title']);
+        $this->assertTrue($quiz['questions'][1]['answers'][6]['exclusive']);
+        $this->assertArrayNotHasKey('points', $quiz['questions'][3]['answers'][2]);
+    }
+
     public function test_element_card_blocks_initialize_a_card_after_selecting_the_type(): void
     {
         foreach ([

@@ -15,6 +15,25 @@ class CallbackSourceTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_vision_quiz_forwards_method_and_multiline_comment_with_consent(): void
+    {
+        $this->fakeClinicCallback(['response' => 'ok']);
+        $data = $this->callbackPayload([
+            'privacy' => false,
+            'contact_method' => 'Telegram',
+            'comment' => "1. Возраст? 7–10 лет\n2. Цель? Проверка зрения",
+        ]);
+        $this->postJson('/api/callback', $data)->assertJsonValidationErrors('privacy');
+        $data['privacy'] = true;
+        $this->postJson('/api/callback', ['contact_method' => 'unknown'] + $data)
+            ->assertJsonValidationErrors('contact_method');
+        Http::assertNothingSent();
+
+        $this->postJson('/api/callback', $data)->assertOk();
+        Http::assertSent(fn ($request) => $request['contact_method'] === 'Telegram'
+            && $request['comment'] === $data['comment'] && $request['city'] === 'Москва');
+    }
+
     public function test_callback_sends_source_and_utm_place_to_clinic_payload(): void
     {
         config()->set('zrenie-clinic.base_url', 'https://unf.test/');
@@ -85,6 +104,8 @@ class CallbackSourceTest extends TestCase
 
         Http::assertSent(fn($request) => $request->url() === 'https://unf.test/events?action=callback'
             && $request['source'] === 'site'
+            && ! array_key_exists('comment', $request->data())
+            && ! array_key_exists('contact_method', $request->data())
             && ! array_key_exists('utm_place', $request->data())
         );
     }

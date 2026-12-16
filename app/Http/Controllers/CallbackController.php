@@ -41,6 +41,7 @@ class CallbackController extends Controller
             'city' => $cityName,
             'source' => $request->input('source') ?: 'site',
             'type' => $request->input('type'),
+            ...$request->safe()->only(['contact_method', 'comment']),
             'utm_source' => data_get($request, 'utm_source', Session::get('utm_source')),
             'utm_medium' => data_get($request, 'utm_medium', Session::get('utm_medium')),
             'utm_campaign' => data_get($request, 'utm_campaign', Session::get('utm_campaign')),

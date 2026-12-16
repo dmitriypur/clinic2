@@ -98,6 +98,7 @@ new Vue({
     AppFilter,
     ReadMore,
     TextAccordion,
+    VisionQuiz: () => import("./components/VisionQuiz/VisionQuiz.vue"),
     CallbackForm,
     CertificateForm,
     OnlineAppointmentForm,

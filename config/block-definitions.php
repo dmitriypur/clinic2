@@ -72,6 +72,7 @@ return [
         App\Blocks\Definitions\PriceListDefinition::class,
         App\Blocks\Definitions\DoctorsAltDefinition::class,
         App\Blocks\Definitions\ArticleNavigationDefinition::class,
+        App\Blocks\Definitions\VisionQuizDefinition::class,
         // <block-generator-definitions>
     ],
 ];
