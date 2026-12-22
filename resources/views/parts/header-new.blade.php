@@ -16,7 +16,8 @@
 
             @hasSection('child-landing')
                 <a href="tel:{{ $phone }}" aria-label="Позвонить в клинику"
-                   class="ml-auto mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-action-primary">
+                    onclick="ym(94302729, 'reachGoal', 'click_phone');"
+                    class="ml-auto mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-action-primary">
                     <x-icon-phone-new class="h-5 w-5 fill-white" />
                 </a>
             @endif
