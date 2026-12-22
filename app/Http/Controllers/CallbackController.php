@@ -28,14 +28,14 @@ class CallbackController extends Controller
 
         $user = User::query()->updateOrCreate(
             ['phone' => $this->phoneService->make($request->phone)],
-            ['name' => $request->name],
+            $request->filled('name') ? ['name' => $request->name] : [],
         );
 
         $utmPlace = data_get($request, 'utm_place', Session::get('utm_place'));
 
         $response = Clinic::callback([
             'uid' => $user->id,
-            'name' => $user->name,
+            'name' => $request->filled('name') ? $user->name : '',
             'phone' => $this->phoneService->make($user->phone),
             'guest' => Auth::guest(),
             'city' => $cityName,

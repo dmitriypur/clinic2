@@ -15,7 +15,7 @@
             autocomplete="name"
             class="text-sm w-full rounded-lg bg-[#EBF0F3] py-4 px-6"
             :class="form.getError('name') ? 'border border-[#E04F4F]' : ''"
-            placeholder="Введите имя"
+            :placeholder="landing ? 'Имя (необязательно)' : 'Введите имя'"
           />
           <p
             v-if="form.getError('name')"
@@ -30,6 +30,7 @@
             v-mask="'+7 (###) ###-##-##'"
             type="tel"
             name="phone"
+            :required="landing"
             class="text-sm w-full rounded-lg bg-[#EBF0F3] py-4 px-6"
             :class="form.getError('phone') ? 'border border-[#E04F4F]' : ''"
             placeholder="+7 (___) ___-__-__"
@@ -47,6 +48,7 @@
               id="cb-privacy"
               v-model="form.privacy"
               name="privacy"
+              :required="landing"
               type="checkbox"
               class="shrink-0 appearance-none rounded-md border border-[#3E79DA] bg-white checked:bg-[#3E79DA] checked:bg-checkbox-checked bg-center bg-no-repeat [background-size:100%] focus:outline-none h-6 w-6"
             />
@@ -119,6 +121,7 @@ import { getUtmParameters } from '../../utilities/utmParameters'
 
 export default {
   props: {
+    landing: Boolean,
     buttonContent: {
       type: String,
       require: false,
@@ -176,8 +179,9 @@ export default {
     submit() {
       this.submitMessage = null
 
+      const endpoint = this.landing ? '/api/child-landing/callback' : '/api/callback'
       this.form
-        .post(`/api/callback${window.location.search}`)
+        .post(`${endpoint}${window.location.search}`)
         .then((response) => {
           if (response?.response !== 'ok') {
             this.submitMessage = 'Не удалось отправить заявку. Попробуйте позже.'

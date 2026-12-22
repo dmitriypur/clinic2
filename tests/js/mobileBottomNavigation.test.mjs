@@ -30,3 +30,10 @@ test('booking button requests BookingWidgetV3 through the shared launcher', () =
 
   assert.equal(target, 'otpravka-formy')
 })
+
+test('landing button opens the short callback form', () => {
+  let args
+  eventBus.$once('showCallbackFormNew', (...values) => { args = values })
+  context().openLandingCallback()
+  assert.deepEqual(args, [null, 'otpravka-formy', true])
+})

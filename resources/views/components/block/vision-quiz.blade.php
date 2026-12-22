@@ -34,7 +34,7 @@
                 @unless ($block->title_hidden)
                     <h2 class="text-2xl md:text-4xl leading-tight font-semibold mb-6">{{ $block->title }}</h2>
                 @endunless
-                <vision-quiz :quiz="{{ Illuminate\Support\Js::from($quiz) }}">
+                <vision-quiz @if($trackLandingQuiz ?? false) track-landing @endif :quiz="{{ Illuminate\Support\Js::from($quiz) }}">
                     <template v-slot:primary="action">
                         <x-button-primary type="submit" class="disabled:opacity-50 disabled:cursor-not-allowed" v-bind:disabled="action.disabled">
                             @{{ action.label }}

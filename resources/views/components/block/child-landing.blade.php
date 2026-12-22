@@ -1,3 +1,4 @@
+@section('child-landing', '1')
 <div class="text-heading">
     <div class="relative overflow-hidden bg-surface-subdued">
         @if($hero?->getFirstMediaUrl('bg'))
@@ -10,7 +11,7 @@
         <div class="container relative py-6 lg:py-16">
             <div class="md:w-3/5 lg:w-1/2 space-y-5 md:bg-white/90 rounded-2xl md:p-5">
                 @unless($block->show_page_title)
-                    <h1 class="text-3xl lg:text-5xl font-bold leading-tight">Приём детского офтальмолога в Москве</h1>
+                    @include('components.block.child-landing-headings')
                 @endunless
                 <p>Полная проверка зрения за один визит. Врач осмотрит глаза с расширением зрачка, понятно объяснит результат и даст план, что делать дальше.</p>
                 <div class="flex flex-wrap gap-2 text-sm font-semibold">
@@ -51,7 +52,7 @@
             </div>
         </div>
         <div id="child-quiz" class="scroll-mt-28 [&>div>div]:bg-blue-100">
-            @include('components.block.vision-quiz', ['block' => $quizBlock, 'landingDoctorCard' => true] + $quizData)
+            @include('components.block.vision-quiz', ['block' => $quizBlock, 'landingDoctorCard' => true, 'trackLandingQuiz' => true] + $quizData)
         </div>
     </div>
     <div class="container py-10">

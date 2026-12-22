@@ -8,6 +8,9 @@ export default {
   },
 
   methods: {
+    openLandingCallback() {
+      eventBus.$emit('showCallbackFormNew', null, 'otpravka-formy', true)
+    },
     openBookingWidget() {
       eventBus.$emit('openBookingWidgetV3', 'otpravka-formy')
     },

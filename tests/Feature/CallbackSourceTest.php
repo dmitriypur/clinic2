@@ -15,6 +15,21 @@ class CallbackSourceTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_child_landing_callback_requires_phone_and_consent_but_preserves_existing_name(): void
+    {
+        $this->fakeClinicCallback(['response' => 'ok']);
+        $url = '/api/child-landing/callback';
+        $data = $this->callbackPayload(['name' => '']);
+        $this->postJson('/api/callback', $data)->assertJsonValidationErrors('name');
+        $this->postJson($url, ['phone' => '', 'privacy' => false] + $data)
+            ->assertJsonValidationErrors(['phone', 'privacy']);
+        Http::assertNothingSent();
+
+        $this->postJson($url, $data)->assertOk();
+        $this->assertDatabaseHas('users', ['phone' => '+79999999999', 'name' => 'Old Name']);
+        Http::assertSent(fn ($request) => $request['phone'] === '+79999999999' && blank($request['name']));
+    }
+
     public function test_vision_quiz_forwards_method_and_multiline_comment_with_consent(): void
     {
         $this->fakeClinicCallback(['response' => 'ok']);

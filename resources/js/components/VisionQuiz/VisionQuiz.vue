@@ -68,7 +68,7 @@ import { formatComment, toggleAnswer } from './answers.mjs'
 
 export default {
   components: { TextField },
-  props: { quiz: { type: Object, required: true } },
+  props: { quiz: { type: Object, required: true }, trackLanding: Boolean },
   data() {
     return {
       step: 0,
@@ -119,13 +119,18 @@ export default {
       this.form.comment = formatComment(this.quiz.questions, this.choices)
       this.error = ''
       try {
-        await this.form.post('/api/callback')
+        const result = await this.form.post('/api/callback')
+        if (this.trackLanding && result?.response !== 'ok') throw new Error('Callback failed')
         this.sent = true
         this.move(0)
       } catch (error) {
         this.error = error.response?.status === 429
           ? 'Заявка уже отправлена. Попробуйте позже.'
           : 'Не удалось отправить заявку. Проверьте данные и попробуйте ещё раз.'
+        return
+      }
+      if (this.trackLanding && typeof window.ym === 'function') {
+        window.ym(94302729, 'reachGoal', 'lead_kviz')
       }
     },
   },

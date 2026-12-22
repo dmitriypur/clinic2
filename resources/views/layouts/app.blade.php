@@ -113,6 +113,7 @@
     @endif
 
     <callback-modal-new v-cloak
+                        :landing="landingCallback"
                         :open="callbackModalNewActive"
                         :phone="callbackModalPhone"
                         :name="callbackModalName"

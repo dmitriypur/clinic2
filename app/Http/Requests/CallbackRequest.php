@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * @property string $name
+ * @property ?string $name
  * @property string $phone
  * @property ?string $city
  * @property ?string $utm_source
@@ -47,15 +47,17 @@ class CallbackRequest extends FormRequest
      */
     public function rules(): array
     {
+        $landing = $this->routeIs('child-landing.callback');
+
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [$landing ? 'nullable' : 'required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'phone:RU'],
             'city' => ['nullable', 'string', 'max:255'],
             'source' => ['nullable', 'string', 'in:site,vk_mini_app'],
             'type' => ['nullable', 'string', 'in:' . self::TYPE_CALLBACK_NEW],
             'contact_method' => ['sometimes', 'required', 'string', 'in:Звонок,Telegram,WhatsApp'],
             'comment' => ['sometimes', 'required', 'string', 'max:5000'],
-            'privacy' => ['required_with:contact_method,comment', 'nullable', 'accepted'],
+            'privacy' => $landing ? ['required', 'accepted'] : ['required_with:contact_method,comment', 'nullable', 'accepted'],
         ];
     }
 }

@@ -123,6 +123,7 @@ new Vue({
     reviewModalActive: false,
     callbackModalActive: false,
     callbackModalNewActive: false,
+    landingCallback: false,
     callbackModalName: window.config.state.user?.name,
     callbackModalPhone: window.config.state.user?.phone,
     callbackModalTarget: null,
@@ -145,8 +146,8 @@ new Vue({
 
     eventBus.$on(
       "showCallbackFormNew",
-      function (phone = null, target = null) {
-        self.showCallbackFormNew(phone, target);
+      function (phone = null, target = null, landing = false) {
+        self.showCallbackFormNew(phone, target, landing);
       }
     );
 
@@ -382,7 +383,8 @@ new Vue({
       this.callbackModalActive = true;
     },
 
-    showCallbackFormNew(phone = null, target = null) {
+    showCallbackFormNew(phone = null, target = null, landing = false) {
+      this.landingCallback = landing;
       this.closeMobileNavigation();
       this.callbackModalPhone = phone || window.config.state.user?.phone || "";
       this.callbackModalName = window.config.state.user?.name || "";

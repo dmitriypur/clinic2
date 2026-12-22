@@ -1,6 +1,7 @@
 <template>
   <Modal :open="open" @close="handleClose">
     <CallbackFormNew
+      :landing="landing"
       :phone="phone"
       :name="name"
       button-content="Отправить"
@@ -17,6 +18,7 @@ export default {
   components: { CallbackFormNew, Modal },
 
   props: {
+    landing: Boolean,
     open: {
       type: Boolean,
       default: false,

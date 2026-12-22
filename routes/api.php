@@ -37,6 +37,7 @@ Route::get('schedule', ScheduleController::class);
 
 Route::post('/making-an-appointment', MakingAnAppointmentController::class);
 Route::post('/callback', CallbackController::class);
+Route::post('/child-landing/callback', CallbackController::class)->name('child-landing.callback');
 Route::post('/article-booking-conversions', ArticleBookingConversionController::class);
 Route::post('/review', App\Http\Controllers\Review\ReviewController::class);
 Route::post('/send-verification-code', VerificationCodeController::class);
