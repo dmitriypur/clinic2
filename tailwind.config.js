@@ -27,6 +27,12 @@ module.exports = {
     "justify-end",
     "grow",
     "shrink-0",
+    "w-full",
+    "md:w-1/2",
+    "xl:w-1/3",
+    "-mx-2",
+    "p-2",
+    "h-full",
     {
       pattern: /^grid-cols-(1|2|3|4|5|6|7|8|9|10|11|12)$/,
       variants: ["sm", "md", "lg", "xl"],
