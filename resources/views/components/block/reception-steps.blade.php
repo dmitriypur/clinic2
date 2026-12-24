@@ -12,9 +12,9 @@
             </div>
         @endif
 
-        <div class="reception-steps-grid grid gap-4 md:grid-cols-3 md:gap-6">
+        <div class="reception-steps-grid flex flex-wrap justify-center gap-4 md:gap-6">
             @foreach($items as $index => $item)
-                <article class="relative overflow-hidden rounded-3xl bg-white px-6 py-6 md:pb-12 md:min-h-[250px]">
+                <article class="relative md:w-[calc(33.333%_-_1rem)] overflow-hidden rounded-3xl bg-white px-6 py-6 md:pb-12 md:min-h-[250px]">
                     <div class="absolute inset-x-0 -bottom-20 flex justify-center text-action-primary/[0.08] pointer-events-none">
                         <svg viewBox="0 0 78 72" aria-hidden="true" class="translate-y-12 md:translate-y-10 w-full h-auto">
                             <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M38.8942 21.9445V21.9527C44.136 21.9848 48.8578 24.1814 53.7235 27.9595C58.582 31.7317 63.5745 37.0725 69.3657 43.3883C60.2087 53.6507 54.0545 59.2989 47.8446 62.1246C47.5531 62.257 47.2633 62.3826 46.9757 62.5021C48.4281 56.6959 59.3107 51.1522 56.6624 48.0845C53.0765 44.7212 49.4904 55.2454 39.7112 55.4625C29.7148 56.4388 24.825 45.5897 22 48.0845C18.5231 51.156 29.6063 56.0057 31.4537 62.9496C31.481 62.9665 31.5086 62.9831 31.5365 63C31.5309 62.9979 31.5253 62.9957 31.5199 62.9938C26.7827 61.1825 22.6609 57.7163 18.8964 53.9287C17.0147 52.0351 15.2246 50.0633 13.4918 48.1801C11.7865 46.327 10.1355 44.5589 8.51177 43.0396C14.3638 36.8103 19.3852 31.4133 24.2534 27.6334C29.0767 23.8888 33.7378 21.742 38.8942 21.9445ZM39.1324 32.6772C34.0914 32.6772 30.0049 36.7584 30.0049 41.7917C30.005 46.8253 34.0915 50.9052 39.1324 50.9052C44.1732 50.9051 48.2598 46.8253 48.2598 41.7917C48.2598 36.7584 44.1732 32.6773 39.1324 32.6772Z"/>
