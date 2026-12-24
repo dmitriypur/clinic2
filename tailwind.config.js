@@ -33,6 +33,8 @@ module.exports = {
     "-mx-2",
     "p-2",
     "h-full",
+    "md:w-[calc(33.333%_-_1rem)]",
+"md:gap-6",
     {
       pattern: /^grid-cols-(1|2|3|4|5|6|7|8|9|10|11|12)$/,
       variants: ["sm", "md", "lg", "xl"],
