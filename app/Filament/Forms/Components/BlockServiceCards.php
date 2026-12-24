@@ -40,6 +40,10 @@ final class BlockServiceCards
                         ->label('Темная карточка')
                         ->columnSpanFull(),
 
+                    Forms\Components\Toggle::make('button')
+                        ->label('Кнопка')
+                        ->columnSpanFull(),
+
                     Forms\Components\Select::make('services')
                         ->columnSpanFull()
                         ->options(fn () => Page::query()
