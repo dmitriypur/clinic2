@@ -13,7 +13,7 @@
     @endif
     <div class="container relative z-10 flex h-full flex-col items-center pt-16 text-center md:items-start md:justify-center md:pb-[35px] md:pt-0 md:text-left">
         <div class="w-full md:max-w-[50%]">
-            <h1 id="{{ $heroId }}-title" class="text-[32px] font-extrabold leading-[0.9] text-[#1f3462] md:max-w-[431px] md:text-[34px] md:font-semibold md:leading-[1.2]">{{ $title }}</h1>
+            <h1 id="{{ $heroId }}-title" class="text-[32px] font-extrabold leading-[0.9] text-[#1f3462] md:text-[34px] md:font-semibold md:leading-[1.2]">{!! str($title)->sanitizeHtml() !!}</h1>
             @if ($description !== '')
                 <p class="mt-3 text-base leading-[1.3] text-[#1f3462] md:mt-4 md:max-w-[476px]">{{ $description }}</p>
             @endif
