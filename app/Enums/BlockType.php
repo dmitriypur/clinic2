@@ -131,6 +131,8 @@ enum BlockType: int
     case VISION_QUIZ = 87;
     case CHILD_LANDING = 88;
 
+    case IMAGE_WITH_NUMBERED_LIST = 89;
+
     // <block-generator-cases>
 
     public function getLabel(): string

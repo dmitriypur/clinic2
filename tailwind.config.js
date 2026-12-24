@@ -47,6 +47,11 @@ module.exports = {
       pattern: /^(bg|text|border)-(transparent|white|surface|surface-subdued|heading|interactive|interactive-hovered|action-primary|action-primary-light|action-primary-hovered|action-secondary)$/,
       variants: ["hover", "sm", "md", "lg", "xl"],
     },
+    'bg-action-primary/5',
+    'bg-action-primary/10',
+    'bg-action-primary/20',
+    'bg-action-primary/30',
+    'bg-action-primary/50',
   ],
   theme: {
     extend: {

@@ -74,6 +74,7 @@ return [
         App\Blocks\Definitions\ArticleNavigationDefinition::class,
         App\Blocks\Definitions\VisionQuizDefinition::class,
         App\Blocks\Definitions\ChildLandingDefinition::class,
+        App\Blocks\Definitions\ImageWithNumberedListDefinition::class,
         // <block-generator-definitions>
     ],
 ];
