@@ -64,6 +64,7 @@ return [
     */
 
     'resource_permission_prefixes_labels' => [
+        'redeem' => 'Погашение',
         'view' => 'Просмотр',
         'view_any' => 'Может смотреть любое',
         'create' => 'Создание',

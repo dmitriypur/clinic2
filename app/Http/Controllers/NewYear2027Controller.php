@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Blocks\Definitions\NewYear2027Definition;
 use App\Enums\PageType;
 use App\Models\Block;
+use App\Models\PromoRegistration;
 use App\Services\CityService;
 use App\Services\PromoRegistrationService;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,24 +42,19 @@ final class NewYear2027Controller extends Controller
         abort_if(strlen($request->getContent()) > 4096, 413);
 
         $data = $request->json()->all();
-        $phone = $data['phone'] ?? null;
-        $digits = is_string($phone) && strlen($phone) <= 64
-            ? preg_replace('/[+()\s\x{00A0}-]/u', '', $phone)
-            : null;
 
         $validated = Validator::make([
-            'phone' => $digits,
+            'phone' => $promos::normalizePhone($data['phone'] ?? null),
             'consent' => ($data['consent'] ?? null) === true,
         ], [
-            'phone' => ['bail', 'required', 'regex:/^[78]?[3489]\d{9}$/'],
+            'phone' => ['required'],
             'consent' => ['accepted'],
         ], [
-            'phone.required' => 'Введите номер телефона.',
-            'phone.regex' => 'Проверьте номер телефона.',
+            'phone.required' => 'Проверьте номер телефона.',
             'consent.accepted' => 'Необходимо согласие на обработку персональных данных.',
         ])->validate();
 
-        $registration = $promos->register('new-year-2027', '+7'.substr($validated['phone'], -10));
+        $registration = $promos->register(PromoRegistration::NEW_YEAR_2027, $validated['phone']);
 
         return response()->json([
             'ok' => true,
