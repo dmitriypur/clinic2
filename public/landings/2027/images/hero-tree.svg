@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 620" fill="none">
+    <title>Новогодняя ёлка</title>
+    <defs>
+        <path id="tier-shape" vector-effect="non-scaling-stroke" d="M0 0C-11 22-36 49-55 65-46 69-34 66-25 59-40 89-68 113-92 127-73 135-49 130-31 117-42 146-65 168-92 183-70 194-42 189-24 175-28 188-18 199 0 205 18 199 28 188 24 175 42 189 70 194 92 183 65 168 42 146 31 117 49 130 73 135 92 127 68 113 40 89 25 59 34 66 46 69 55 65 36 49 11 22 0 0Z"/>
+        <path id="snow-accent" vector-effect="non-scaling-stroke" d="M-90 178Q-74 185-57 177M-47 120Q-35 127-21 118M-29 58Q-19 64-9 59M90 178Q74 185 57 177M47 120Q35 127 21 118M29 58Q19 64 9 59"/>
+
+        <linearGradient id="tier-1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#42a17e"/>
+            <stop offset="0.45" stop-color="#247d5f"/>
+            <stop offset="1" stop-color="#13533e"/>
+        </linearGradient>
+        <linearGradient id="tier-2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3b9a78"/>
+            <stop offset="0.46" stop-color="#1d7256"/>
+            <stop offset="1" stop-color="#0e4936"/>
+        </linearGradient>
+        <linearGradient id="tier-3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#348f70"/>
+            <stop offset="0.46" stop-color="#17664e"/>
+            <stop offset="1" stop-color="#0b3e2f"/>
+        </linearGradient>
+        <linearGradient id="tier-4" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2d8466"/>
+            <stop offset="0.48" stop-color="#125a44"/>
+            <stop offset="1" stop-color="#093629"/>
+        </linearGradient>
+        <linearGradient id="tier-5" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#277a5e"/>
+            <stop offset="0.46" stop-color="#0e4e3b"/>
+            <stop offset="1" stop-color="#062b20"/>
+        </linearGradient>
+        <linearGradient id="tier-shade" x1="0" y1="0" x2="1" y2="0.15">
+            <stop offset="0" stop-color="#001b12" stop-opacity="0"/>
+            <stop offset="0.53" stop-color="#001b12" stop-opacity="0"/>
+            <stop offset="1" stop-color="#00150e" stop-opacity="0.44"/>
+        </linearGradient>
+        <linearGradient id="tier-light" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e9fff2" stop-opacity="0.17"/>
+            <stop offset="0.38" stop-color="#e9fff2" stop-opacity="0"/>
+            <stop offset="1" stop-color="#e9fff2" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#4e3322"/>
+            <stop offset="0.45" stop-color="#2d1d14"/>
+            <stop offset="1" stop-color="#170e0a"/>
+        </linearGradient>
+        <radialGradient id="snow-mound" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#e5f0e9" stop-opacity="0.72"/>
+            <stop offset="0.55" stop-color="#bcd5c8" stop-opacity="0.38"/>
+            <stop offset="1" stop-color="#9bc0ae" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="star-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffe4a4" stop-opacity="0.58"/>
+            <stop offset="0.38" stop-color="#efc571" stop-opacity="0.25"/>
+            <stop offset="1" stop-color="#e5b65e" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="star-gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff8dc"/>
+            <stop offset="0.35" stop-color="#ffe1a0"/>
+            <stop offset="0.75" stop-color="#dca952"/>
+            <stop offset="1" stop-color="#b27e34"/>
+        </linearGradient>
+        <radialGradient id="ball-gold" cx="32%" cy="27%" r="72%">
+            <stop offset="0" stop-color="#fff7dc"/>
+            <stop offset="0.27" stop-color="#f0cf8b"/>
+            <stop offset="0.66" stop-color="#c08c45"/>
+            <stop offset="1" stop-color="#684415"/>
+        </radialGradient>
+        <radialGradient id="ball-red" cx="32%" cy="27%" r="72%">
+            <stop offset="0" stop-color="#ffc0a8"/>
+            <stop offset="0.28" stop-color="#d86c5e"/>
+            <stop offset="0.68" stop-color="#963a37"/>
+            <stop offset="1" stop-color="#481619"/>
+        </radialGradient>
+        <radialGradient id="ball-cream" cx="32%" cy="27%" r="72%">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.35" stop-color="#fff0d0"/>
+            <stop offset="0.7" stop-color="#d8b77a"/>
+            <stop offset="1" stop-color="#86632e"/>
+        </radialGradient>
+
+        <g id="orn-gold">
+            <line x1="0" y1="-17" x2="0" y2="-10" stroke="#f2d798" stroke-width="1.1" opacity="0.52"/>
+            <rect x="-3.2" y="-12.5" width="6.4" height="4.5" rx="1.4" fill="#d1a65a"/>
+            <circle r="11" fill="url(#ball-gold)" stroke="#f8e6b5" stroke-opacity="0.38" stroke-width="0.8"/>
+            <ellipse cx="-3.5" cy="-4.6" rx="2.5" ry="3.9" transform="rotate(-29 -3.5 -4.6)" fill="#fff9ec" opacity="0.62"/>
+            <path d="M-8 5Q0 10 8 5" stroke="#6c4314" stroke-opacity="0.24" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+        <g id="orn-red">
+            <line x1="0" y1="-17" x2="0" y2="-10" stroke="#f2d798" stroke-width="1.1" opacity="0.52"/>
+            <rect x="-3.2" y="-12.5" width="6.4" height="4.5" rx="1.4" fill="#d1a65a"/>
+            <circle r="11" fill="url(#ball-red)" stroke="#ffd7c4" stroke-opacity="0.3" stroke-width="0.8"/>
+            <ellipse cx="-3.5" cy="-4.6" rx="2.4" ry="3.7" transform="rotate(-29 -3.5 -4.6)" fill="#fff9ec" opacity="0.5"/>
+            <path d="M-8 5Q0 10 8 5" stroke="#3d1013" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+        <g id="orn-cream">
+            <line x1="0" y1="-17" x2="0" y2="-10" stroke="#f2d798" stroke-width="1.1" opacity="0.52"/>
+            <rect x="-3.2" y="-12.5" width="6.4" height="4.5" rx="1.4" fill="#d1a65a"/>
+            <circle r="11" fill="url(#ball-cream)" stroke="#fff7e4" stroke-opacity="0.55" stroke-width="0.8"/>
+            <ellipse cx="-3.5" cy="-4.6" rx="2.4" ry="3.7" transform="rotate(-29 -3.5 -4.6)" fill="#ffffff" opacity="0.68"/>
+            <path d="M-8 5Q0 10 8 5" stroke="#76551f" stroke-opacity="0.24" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+        <g id="sparkle">
+            <path d="M0-10C1.4-4.5 3-3 9-1.2 3 .5 1.3 2 0 9-1.3 2-3 .5-9-1.2-3-3-1.4-4.5 0-10Z" fill="#ffe6ad"/>
+        </g>
+    </defs>
+
+    <ellipse cx="260" cy="603" rx="174" ry="17" fill="#00120c" opacity="0.3"/>
+    <ellipse cx="260" cy="598" rx="150" ry="13" fill="url(#snow-mound)" opacity="0.55"/>
+
+    <path d="M243 555h34l6 50c-14 7-33 7-46 0l6-50Z" fill="url(#trunk)"/>
+
+    <g transform="translate(260 389) scale(2.44 0.95)">
+        <use href="#tier-shape" fill="url(#tier-5)"/>
+        <use href="#tier-shape" fill="url(#tier-shade)"/>
+        <use href="#tier-shape" fill="url(#tier-light)"/>
+        <use href="#tier-shape" stroke="#f1d696" stroke-opacity="0.3" stroke-width="1.15"/>
+        <use href="#snow-accent" stroke="#eef8f1" stroke-opacity="0.42" stroke-width="1.6" stroke-linecap="round"/>
+        <use href="#snow-accent" stroke="#eef8f1" stroke-opacity="0.24" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(260 300) scale(2.12 0.98)">
+        <use href="#tier-shape" fill="url(#tier-4)"/>
+        <use href="#tier-shape" fill="url(#tier-shade)"/>
+        <use href="#tier-shape" fill="url(#tier-light)"/>
+        <use href="#tier-shape" stroke="#f1d696" stroke-opacity="0.3" stroke-width="1.15"/>
+        <use href="#snow-accent" stroke="#eef8f1" stroke-opacity="0.38" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(260 220) scale(1.78 0.92)">
+        <use href="#tier-shape" fill="url(#tier-3)"/>
+        <use href="#tier-shape" fill="url(#tier-shade)"/>
+        <use href="#tier-shape" fill="url(#tier-light)"/>
+        <use href="#tier-shape" stroke="#f1d696" stroke-opacity="0.3" stroke-width="1.15"/>
+        <use href="#snow-accent" stroke="#eef8f1" stroke-opacity="0.35" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(260 142) scale(1.38 0.88)">
+        <use href="#tier-shape" fill="url(#tier-2)"/>
+        <use href="#tier-shape" fill="url(#tier-shade)"/>
+        <use href="#tier-shape" fill="url(#tier-light)"/>
+        <use href="#tier-shape" stroke="#f1d696" stroke-opacity="0.32" stroke-width="1.15"/>
+        <use href="#snow-accent" stroke="#eef8f1" stroke-opacity="0.34" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(260 80) scale(0.95 0.76)">
+        <use href="#tier-shape" fill="url(#tier-1)"/>
+        <use href="#tier-shape" fill="url(#tier-shade)"/>
+        <use href="#tier-shape" fill="url(#tier-light)"/>
+        <use href="#tier-shape" stroke="#f6dd9f" stroke-opacity="0.36" stroke-width="1.2"/>
+        <use href="#snow-accent" stroke="#eef8f1" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+
+    <!-- Гирлянды из золотых огней -->
+    <g fill="none" stroke="#f5d997" stroke-linecap="round">
+        <path d="M203 242C233 270 289 270 317 241" stroke-width="5.5" opacity="0.09"/>
+        <path d="M203 242C233 270 289 270 317 241" stroke-width="2.3" stroke-dasharray="0.2 9.2" opacity="0.78"/>
+        <path d="M166 358C204 388 316 388 354 356" stroke-width="6" opacity="0.08"/>
+        <path d="M166 358C204 388 316 388 354 356" stroke-width="2.4" stroke-dasharray="0.2 9.6" opacity="0.76"/>
+        <path d="M116 484C183 526 337 526 404 481" stroke-width="6" opacity="0.08"/>
+        <path d="M116 484C183 526 337 526 404 481" stroke-width="2.5" stroke-dasharray="0.2 10.3" opacity="0.74"/>
+    </g>
+
+    <!-- Ёлочные игрушки -->
+    <use href="#orn-red" transform="translate(238 131) scale(0.52)"/>
+    <use href="#orn-gold" transform="translate(285 167) scale(0.62)"/>
+    <use href="#orn-cream" transform="translate(250 211) scale(0.44)"/>
+
+    <use href="#orn-gold" transform="translate(305 217) scale(0.75)"/>
+    <use href="#orn-red" transform="translate(208 262) scale(0.68)"/>
+    <use href="#orn-cream" transform="translate(265 288) scale(0.5)"/>
+
+    <use href="#orn-red" transform="translate(336 335) scale(0.79)"/>
+    <use href="#orn-gold" transform="translate(172 364) scale(0.86)"/>
+    <use href="#orn-cream" transform="translate(221 323) scale(0.46)"/>
+
+    <use href="#orn-gold" transform="translate(128 448) scale(0.98)"/>
+    <use href="#orn-red" transform="translate(388 427) scale(0.84)"/>
+    <use href="#orn-cream" transform="translate(210 456) scale(0.57)"/>
+    <use href="#orn-gold" transform="translate(286 484) scale(0.8)"/>
+
+    <use href="#orn-gold" transform="translate(84 528) scale(1.04)"/>
+    <use href="#orn-red" transform="translate(171 553) scale(0.82)"/>
+    <use href="#orn-cream" transform="translate(251 549) scale(0.67)"/>
+    <use href="#orn-gold" transform="translate(323 559) scale(0.88)"/>
+    <use href="#orn-red" transform="translate(404 541) scale(0.8)"/>
+
+    <!-- Тёплые огоньки -->
+    <g fill="#ffe9b9">
+        <circle cx="215" cy="111" r="2.2" opacity="0.8"/>
+        <circle cx="279" cy="126" r="1.8" opacity="0.66"/>
+        <circle cx="199" cy="187" r="2" opacity="0.75"/>
+        <circle cx="300" cy="251" r="2.1" opacity="0.72"/>
+        <circle cx="242" cy="307" r="1.6" opacity="0.6"/>
+        <circle cx="347" cy="358" r="2.1" opacity="0.7"/>
+        <circle cx="196" cy="407" r="2" opacity="0.65"/>
+        <circle cx="400" cy="479" r="2" opacity="0.7"/>
+        <circle cx="156" cy="490" r="1.8" opacity="0.6"/>
+        <circle cx="307" cy="514" r="2.1" opacity="0.72"/>
+        <circle cx="236" cy="571" r="1.8" opacity="0.6"/>
+        <circle cx="365" cy="522" r="1.8" opacity="0.65"/>
+    </g>
+
+    <!-- Звезда -->
+    <g transform="translate(260 54)">
+        <circle r="64" fill="url(#star-glow)"/>
+        <g transform="rotate(45)" opacity="0.9">
+            <path d="M0-30C2.5-13 6-9 19-4.5 6-1.5 2.5 3 0 25-2.5 3-6-1.5-19-4.5-6-9-2.5-13 0-30Z" fill="url(#star-gold)"/>
+        </g>
+        <path d="M0-45C4-21 10-13 33-6.5 13-3 4 6 0 39-4 6-13-3-33-6.5-10-13-4-21 0-45Z" fill="url(#star-gold)" stroke="#fff0c4" stroke-opacity="0.38" stroke-width="0.9"/>
+        <path d="M0-30C1.8-11 5-6 18-3 5-1 1.8 4 0 20-1.8 4-5-1-18-3-5-6-1.8-11 0-30Z" fill="#fff6da" opacity="0.34"/>
+        <circle r="4" fill="#fff8df" opacity="0.9"/>
+        <use href="#sparkle" transform="translate(37 -28) scale(0.55)" opacity="0.85"/>
+        <use href="#sparkle" transform="translate(-39 12) scale(0.36)" opacity="0.65"/>
+    </g>
+
+    <use href="#sparkle" transform="translate(120 322) scale(0.37)" opacity="0.6"/>
+    <use href="#sparkle" transform="translate(417 383) scale(0.44)" opacity="0.62"/>
+    <use href="#sparkle" transform="translate(92 432) scale(0.3)" opacity="0.52"/>
+</svg>

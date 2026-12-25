@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+    <defs>
+        <linearGradient id="logo-bg" x1="10" y1="5" x2="54" y2="61" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#1a5842"/>
+            <stop offset="0.55" stop-color="#0a3528"/>
+            <stop offset="1" stop-color="#031a13"/>
+        </linearGradient>
+        <linearGradient id="logo-gold" x1="13" y1="9" x2="53" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#fff1c9"/>
+            <stop offset="0.48" stop-color="#e4bd75"/>
+            <stop offset="1" stop-color="#b5853f"/>
+        </linearGradient>
+    </defs>
+    <circle cx="32" cy="32" r="30" fill="url(#logo-bg)" stroke="url(#logo-gold)" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="26.3" stroke="#f6dd9f" stroke-opacity="0.2" stroke-width="0.8"/>
+    <g stroke="url(#logo-gold)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 27.8c-4.4-1.6-9.1-5.5-11.6-13.3 4.4 1.1 8.3 3.7 10.7 7.2" stroke-width="1.9"/>
+        <path d="M16.6 31.8c-4.8-.5-9.1-3.3-12.1-9.3 4 .3 7.7 2 10.7 4.8" stroke-width="1.55" opacity="0.82"/>
+        <path d="M46 27.8c4.4-1.6 9.1-5.5 11.6-13.3-4.4 1.1-8.3 3.7-10.7 7.2" stroke-width="1.9"/>
+        <path d="M47.4 31.8c4.8-.5 9.1-3.3 12.1-9.3-4 .3-7.7 2-10.7 4.8" stroke-width="1.55" opacity="0.82"/>
+        <path d="M17.3 34.1c4.3 5.8 9.2 8.7 14.7 8.7s10.4-2.9 14.7-8.7c-4.3-5.8-9.2-8.7-14.7-8.7s-10.4 2.9-14.7 8.7Z" stroke-width="2.3"/>
+    </g>
+    <circle cx="32" cy="34.1" r="5.1" fill="url(#logo-gold)"/>
+    <circle cx="32" cy="34.1" r="2.35" fill="#062117"/>
+    <circle cx="30.55" cy="32.55" r="1.1" fill="#fff8e8" opacity="0.9"/>
+    <path d="m51.4 10.5.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85.85-2.35Z" fill="#fbe7b4"/>
+</svg>

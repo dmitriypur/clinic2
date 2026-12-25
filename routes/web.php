@@ -9,6 +9,7 @@ use App\Http\Controllers\FormController;
 use App\Http\Controllers\FormRobotsTxtController;
 use App\Http\Controllers\MenuFileDownloadController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\NewYear2027Controller;
 use App\Http\Controllers\Profile\BonusesController;
 use App\Http\Controllers\Profile\HistoryController;
 use App\Http\Controllers\Profile\ProfileController;
@@ -17,13 +18,17 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapHtmlController;
 use App\Http\Controllers\YmlFeedController;
 use App\Http\Middleware\PublicLastModified;
+use App\Http\Middleware\InterceptSource;
+use App\Http\Middleware\SetCityMiddleware;
 use App\Services\PublicContentChanges;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 // --- Global Routes (No City Context needed or Global Context) ---
 
-
+Route::match(['get', 'head', 'post'], '2027', NewYear2027Controller::class)
+    ->withoutMiddleware([SetCityMiddleware::class, InterceptSource::class])
+    ->name('landings.2027');
 
 Route::get('/clear-price', function (){
     Cache::forget('prices');

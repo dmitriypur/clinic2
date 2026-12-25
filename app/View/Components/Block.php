@@ -37,6 +37,11 @@ class Block extends Component
 
     public function shouldRender(): bool
     {
+        // Полноэкранный лендинг выводится только через собственный маршрут.
+        if ($this->block->type === BlockType::NEW_YEAR_2027) {
+            return false;
+        }
+
         if ($this->block->type === BlockType::CHILD_LANDING) {
             return app(\App\Services\CityService::class)->getCurrentCity()?->slug === 'moskva';
         }

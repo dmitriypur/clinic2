@@ -133,6 +133,8 @@ enum BlockType: int
 
     case IMAGE_WITH_NUMBERED_LIST = 89;
 
+    case NEW_YEAR_2027 = 90;
+
     // <block-generator-cases>
 
     public function getLabel(): string
@@ -212,6 +214,7 @@ enum BlockType: int
             self::KIDS_OPTICS_SCHOOL_SLIDER => 'Отличный выбор для школы «Детская оптика»',
             self::KIDS_OPTICS_CALLBACK => 'Блок «Подбор очков и обратный звонок»',
             self::SERVICE_HERO => 'Hero-баннер услуги',
+            self::NEW_YEAR_2027 => 'Лендинг — Новый год 2027',
             self::CHILD_LANDING => 'Лендинг — Приём детского офтальмолога',
             self::VISION_QUIZ => 'Квиз «Зрение ребёнка»',
             self::DIAGNOSTIC_ASSESSMENT => 'Что мы оцениваем на диагностике',
