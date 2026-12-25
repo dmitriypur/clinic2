@@ -8,6 +8,7 @@ use BezhanSalleh\FilamentShield\Contracts\HasShieldPermissions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables\Actions\Action;
+use Filament\Tables\Actions\DeleteAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -57,6 +58,11 @@ class PromoRegistrationResource extends Resource implements HasShieldPermissions
                     ->placeholder('Все')->trueLabel('Использован')->falseLabel('Не использован'),
             ])
             ->actions([
+                DeleteAction::make()
+                    ->label('Удалить')
+                    ->modalHeading(fn (PromoRegistration $record) => "Удалить промокод {$record->promo_code}?")
+                    ->modalDescription('Запись и сохранённое согласие будут удалены без возможности восстановления.')
+                    ->authorize(fn () => auth('staff')->user()?->hasRole('super_admin') === true),
                 Action::make('redeem')->label('Погасить')->requiresConfirmation()
                     ->modalHeading(fn (PromoRegistration $record) => "Погасить промокод {$record->promo_code}?")
                     ->modalDescription('Отменить погашение будет нельзя.')

@@ -19,4 +19,9 @@ class PromoRegistrationPolicy
     {
         return $this->viewAny($staff) && $staff->can('update_promo::registration');
     }
+
+    public function delete(Staff $staff, PromoRegistration $registration): bool
+    {
+        return $staff->hasRole('super_admin');
+    }
 }
