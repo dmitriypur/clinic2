@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'public_last_modified' => env('PUBLIC_LAST_MODIFIED', true),
     'clinic_uuid' => env('CLINIC_UUID'),
     'base_url' => env('UNF_BASE_URL'),
     'urls' => [

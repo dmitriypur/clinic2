@@ -16,6 +16,8 @@ use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapHtmlController;
 use App\Http\Controllers\YmlFeedController;
+use App\Http\Middleware\PublicLastModified;
+use App\Services\PublicContentChanges;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +29,7 @@ Route::get('/clear-price', function (){
     Cache::forget('prices');
     Cache::forget('services_with_media_and_prices');
     app(\App\Services\PromotionBlockService::class)->forgetAll();
+    PublicContentChanges::mark();
     return 'Good boy';
 });
 
@@ -75,14 +78,14 @@ $contentRoutes = function () {
     Route::get('/search', [SearchController::class, 'search'])->name('search');
     Route::get('/live-search', [SearchController::class, 'liveSearch'])->name('live.search');
 
-    Route::get('/reviews', ReviewController::class)->name('review.index');
-    Route::get('/stati', PostController::class)->name('stati.index');
-    Route::get('/directory', PostController::class)->name('directory.index');
+    Route::get('/reviews', ReviewController::class)->name('review.index')->middleware(PublicLastModified::class);
+    Route::get('/stati', PostController::class)->name('stati.index')->middleware(PublicLastModified::class);
+    Route::get('/directory', PostController::class)->name('directory.index')->middleware(PublicLastModified::class);
 
     Route::get('/tags', function (){
         return redirect()->route('stati.index');
     });
-    Route::get('/tags/{handle?}', PostController::class)->name('tag.index');
+    Route::get('/tags/{handle?}', PostController::class)->name('tag.index')->middleware(PublicLastModified::class);
 
     Route::get('/sitemap.xml', function (\Illuminate\Http\Request $request) {
         // Пытаемся получить параметр city из маршрута
@@ -130,14 +133,14 @@ $contentRoutes = function () {
         return response()->file($path);
     });
 
-    Route::get('sitemap.html', SitemapHtmlController::class);
+    Route::get('sitemap.html', SitemapHtmlController::class)->middleware(PublicLastModified::class);
 
     Route::view('call-request', 'call-request');
-    Route::get('/doctors/{handle}', DoctorController::class)->name('doctor.show');
+    Route::get('/doctors/{handle}', DoctorController::class)->name('doctor.show')->middleware(PublicLastModified::class);
 
     // Page Controller (Must be last)
-    Route::get('/{category}/{handle?}', PageController::class)->name('posts.show');
-    Route::get('{handle?}', PageController::class)->name('pages.show');
+    Route::get('/{category}/{handle?}', PageController::class)->name('posts.show')->middleware(PublicLastModified::class);
+    Route::get('{handle?}', PageController::class)->name('pages.show')->middleware(PublicLastModified::class);
 };
 
 // 1. City Context Routes (e.g. /spb/services)

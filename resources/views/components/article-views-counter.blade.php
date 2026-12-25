@@ -9,6 +9,7 @@
 @endphp
 
 <span
+    data-article-views
     {{ $attributes->class('inline-flex items-center gap-1 text-sm font-semibold') }}
     aria-label="{{ $label }}: {{ number_format((int) $value, 0, '.', ' ') }}"
     title="{{ $label }}"

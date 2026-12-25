@@ -44,8 +44,16 @@ class BlockObserver
     }
 
     /**
-     * Handle the Block "deleted" event.
+     * Handle the Block "deleting" event.
      */
+    public function deleting(Block $block): void
+    {
+        // Pivot rows may already be gone when deleted fires.
+        if (config('zrenie-clinic.public_last_modified')) {
+            $block->loadMissing('pages.category');
+        }
+    }
+
     public function deleted(Block $block): void
     {
         $this->positionArticleNavigation($block);
@@ -92,9 +100,14 @@ class BlockObserver
             );
         }
 
+        $pages = $pages->filter()->unique('id');
+        if (config('zrenie-clinic.public_last_modified')) {
+            $ids = $pages->pluck('id')->push($block->page_id, $block->getOriginal('page_id'))->filter()->unique();
+            // Update only timestamps, without recursively invoking PageObserver.
+            Page::withoutGlobalScopes()->whereKey($ids->all())->touch();
+        }
+
         $pages
-            ->filter()
-            ->unique('id')
             ->reject(
                 fn ($page) => $this->articleNavigationBlockService
                     ->isPositioningDeferredFor((int) $page->id)

@@ -44,5 +44,6 @@ class PriceService
     {
         Cache::forget('services-with-prices');
         Cache::forget('clinic-prices');
+        PublicContentChanges::mark();
     }
 }
