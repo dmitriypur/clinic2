@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#628c7b">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Новогодняя акция 2027 — Ангелы зрения, Киров</title>
+    @include('parts.favicon', ['settings' => app(\App\Settings\GeneralSettings::class)])
     <link rel="stylesheet" href="{{ asset('landings/2027/css/styles.css') }}">
     <script defer src="{{ asset('landings/2027/js/app.js') }}"></script>
 </head>
