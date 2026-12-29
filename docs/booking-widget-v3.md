@@ -410,7 +410,7 @@ Direct doctor отличается:
 - `getClinicDoctors(clinicId, birthDate, branchId)` — внешнее `/clinics/{clinic}/doctors`.
 - `getDoctorSlots(doctorId, date, clinicId, branchId)` — внешнее `/doctors/{doctor}/slots`.
 - `getCalendarAvailability({ doctorId, dateFrom, dateTo, clinicId, branchId })` — внешнее `/booking/calendar-availability`.
-- `createApplication(applicationData)` — внешнее `/applications`.
+- `createApplication(applicationData)` — локальное `POST /api/booking/applications`, затем внешнее `/applications`.
 - `getClinicBranches(clinicId, cityId)` — локальное `/api/booking/clinics/{clinic}/branches`.
 - `getDoctorBranchesAvailability(doctorId, date, clinicId, cityId)` — локальное `/api/booking/doctors/{doctor}/branches-availability`.
 - `getDoctorsByDate(cityId, date, birthDate)` — локальное `/api/booking/cities/{city}/doctors-by-date`.
@@ -565,6 +565,9 @@ Allowed clinics:
 ## Создание заявки
 
 Форма отправляется из `handleFormSubmit()` через `bookingApi.createApplication()`.
+Сайт ищет контакт в `users` по нормализованному телефону или создаёт его до отправки заявки. При повторной записи ФИО контакта сохраняется, в заявке остаётся ФИО текущего пациента. Контакт может остаться и при отказе в записи. Список доступен для просмотра роли `super_admin` в разделе «Роли и пользователи → Пользователи сайта».
+
+Внешнему API передаётся `site_user_id` из базы сайта. Виджет добавляет `ym_client_id` из `getClientID` счётчика 94302729 при ответе в течение 400 мс и `yclid` из последнего рекламного перехода (cookie на 90 дней). Оба поля необязательны.
 
 Payload:
 

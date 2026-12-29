@@ -3,6 +3,23 @@ import { getBranchSortOrders } from "./bookingOrdering";
 
 const BOOKING_API_TIMEOUT_MS = 30000;
 
+function getMetrikaClientId() {
+  return new Promise((resolve) => {
+    if (typeof window.ym !== "function") return resolve(null);
+
+    const timer = setTimeout(() => resolve(null), 400);
+    try {
+      window.ym(94302729, "getClientID", (id) => {
+        clearTimeout(timer);
+        resolve(id);
+      });
+    } catch {
+      clearTimeout(timer);
+      resolve(null);
+    }
+  });
+}
+
 function getBookingApiBaseUrl() {
   const baseURL = String(window.config?.booking?.apiBaseUrl || "")
     .trim()
@@ -205,11 +222,17 @@ class BookingApiService {
 
   /**
    * Создать заявку на запись
-   * POST /api/v1/applications
+   * POST /api/booking/applications
    */
   async createApplication(applicationData) {
     try {
-      const response = await this.client.post("/applications", applicationData);
+      const clientId = await getMetrikaClientId();
+      const yclid = window.config?.booking?.yclid;
+      const response = await this.client.post("/api/booking/applications", {
+        ...applicationData,
+        ...(clientId ? { ym_client_id: String(clientId) } : {}),
+        ...(yclid ? { yclid } : {}),
+      }, { baseURL: "" });
       return response.data;
     } catch (error) {
       throw this.handleError(error);

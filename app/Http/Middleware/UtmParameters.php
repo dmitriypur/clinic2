@@ -28,6 +28,12 @@ class UtmParameters
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $yclid = $request->query->all()['yclid'] ?? null;
+        if (is_string($yclid) && preg_match('/^[a-zA-Z0-9_-]{1,255}$/D', $yclid)) {
+            Cookie::queue(cookie('yclid', $yclid, self::COOKIE_LIFETIME_MINUTES));
+            $request->cookies->set('yclid', $yclid);
+        }
+
         $queryParameters = $this->queryParameters($request);
         $storedParameters = $this->storedParameters($request);
         $parameters = $queryParameters !== [] ? $queryParameters : $storedParameters;

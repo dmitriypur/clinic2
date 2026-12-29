@@ -56,3 +56,23 @@ test("Booking API timeout is reported as a retryable service delay", async () =>
     "Сервис записи не ответил вовремя. Попробуйте ещё раз."
   );
 });
+
+test("booking posts through site with optional Yandex identifiers", async () => {
+  const api = await loadBookingApi({ apiBaseUrl: "https://booking.test/api/v1", yclid: "987" });
+  const sent = [];
+  api.client.defaults.adapter = async (config) => {
+    sent.push([api.client.getUri(config), JSON.parse(config.data)]);
+    return { data: {} };
+  };
+  window.ym = (id, method, done) => {
+    if (id === 94302729 && method === "getClientID") done("123");
+  };
+  await api.createApplication({ city_id: 1 });
+  delete window.config.booking.yclid;
+  window.ym = () => {};
+  await api.createApplication({ city_id: 1 });
+  assert.deepEqual(sent, [
+    ["/api/booking/applications", { city_id: 1, ym_client_id: "123", yclid: "987" }],
+    ["/api/booking/applications", { city_id: 1 }],
+  ]);
+});

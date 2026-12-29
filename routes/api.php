@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\FrameCatalogController;
 use App\Http\Controllers\Api\ArticleBookingConversionController;
+use App\Http\Controllers\Api\BookingApplicationController;
 use App\Http\Controllers\Api\BookingDoctorLaunchController;
 use App\Http\Controllers\Api\BookingDoctorBranchesAvailabilityController;
 use App\Http\Controllers\Api\BookingClinicBranchesController;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('review-filter', App\Http\Controllers\Api\ReviewController::class);
 Route::get('frame-catalog', FrameCatalogController::class)->name('api.frame-catalog.index');
 Route::get('doctors/{doctor:ulid}', DoctorController::class);
+Route::post('booking/applications', BookingApplicationController::class);
 Route::get('booking/doctors', BookingDoctorsController::class);
 Route::get('booking/doctors/{doctor}/launch', BookingDoctorLaunchController::class);
 Route::get('booking/doctors/{doctor}/branches-availability', BookingDoctorBranchesAvailabilityController::class)
