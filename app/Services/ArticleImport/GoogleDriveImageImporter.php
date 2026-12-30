@@ -6,11 +6,14 @@ namespace App\Services\ArticleImport;
 
 use App\Models\Block;
 use App\Models\Page;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class GoogleDriveImageImporter
 {
+    public function __construct(private readonly GoogleDriveImageFetcher $fetcher)
+    {
+    }
+
     public function attachToBlock(Block $block, string $url): void
     {
         [$tempPath, $extension] = $this->downloadToTempFile($url);
@@ -61,15 +64,6 @@ class GoogleDriveImageImporter
         }
     }
 
-    private function makeDownloadUrl(string $url): string
-    {
-        if (preg_match('~/file/d/([a-zA-Z0-9_-]+)~', $url, $matches) !== 1) {
-            return $url;
-        }
-
-        return "https://drive.google.com/uc?export=download&id={$matches[1]}";
-    }
-
     private function detectExtension(?string $contentType): string
     {
         return match ($contentType) {
@@ -82,22 +76,7 @@ class GoogleDriveImageImporter
 
     private function downloadToTempFile(string $url): array
     {
-        $downloadUrl = $this->makeDownloadUrl($url);
-
-        $response = Http::timeout(60)
-            ->withHeaders([
-                'User-Agent' => 'ZrenieClinic Article Importer',
-            ])
-            ->get($downloadUrl);
-
-        if ($response->failed()) {
-            throw new ArticleImportException(
-                'загрузка изображений',
-                'Не удалось загрузить изображение из Google Drive.',
-                'Проверьте, что ссылка на файл рабочая и файл доступен по ссылке.'
-            );
-        }
-
+        $response = $this->fetcher->fetch($url);
         $extension = $this->detectExtension($response->header('Content-Type'));
         $tempPath = tempnam(sys_get_temp_dir(), 'article-import-image-');
 

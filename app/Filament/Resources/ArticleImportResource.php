@@ -72,8 +72,8 @@ class ArticleImportResource extends Resource
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('warnings')
                     ->label('Предупреждения')
-                    ->formatStateUsing(fn(?array $state) => $state ? implode(' | ', $state) : '')
-                    ->limit(80)
+                    ->listWithLineBreaks()
+                    ->wrap()
                     ->toggleable(),
             ])
             ->filters([
